@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AcadCalc">
+    <title>Academic Grade & GWA Toolkit</title>
+    <script>
+        // Apply the saved theme before first paint (default: dark)
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('acadcalc_theme'); } catch (e) {}
+            if (t !== 'light' && t !== 'dark') {
+                try {
+                    var s = JSON.parse(localStorage.getItem('acadcalc_state_v3') || 'null');
+                    if (s && s.ui && s.ui.darkMode === false) t = 'light';
+                } catch (e) {}
+            }
+            document.documentElement.classList.toggle('dark', t !== 'light');
+        })();
+    </script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: 'rgb(var(--brand-50-rgb) / <alpha-value>)',
+                            100: 'rgb(var(--brand-100-rgb) / <alpha-value>)',
+                            200: 'rgb(var(--brand-200-rgb) / <alpha-value>)',
+                            300: 'rgb(var(--brand-300-rgb) / <alpha-value>)',
+                            400: 'rgb(var(--brand-400-rgb) / <alpha-value>)',
+                            500: 'rgb(var(--brand-500-rgb) / <alpha-value>)',
+                            600: 'rgb(var(--brand-600-rgb) / <alpha-value>)',
+                            700: 'rgb(var(--brand-700-rgb) / <alpha-value>)',
+                            800: 'rgb(var(--brand-800-rgb) / <alpha-value>)',
+                            900: 'rgb(var(--brand-900-rgb) / <alpha-value>)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Inline icon set (replaces Font Awesome) */
+        :where(.fa-solid){display:inline-block;width:1em;height:1em;vertical-align:-0.125em;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+        .fa-plus{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12h14M12 5v14%22/%3E%3C/svg%3E")}
+        .fa-minus{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12h14%22/%3E%3C/svg%3E")}
+        .fa-award{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%226%22/%3E%3Cpath d=%22M15.477 12.89 17 22l-5-3-5 3 1.523-9.11%22/%3E%3C/svg%3E")}
+        .fa-sun{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22/%3E%3Cpath d=%22M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41%22/%3E%3C/svg%3E")}
+        .fa-moon{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z%22/%3E%3C/svg%3E")}
+        .fa-sliders{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4%22/%3E%3C/svg%3E")}
+        .fa-graduation-cap{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z%22/%3E%3Cpath d=%22M22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5%22/%3E%3C/svg%3E")}
+        .fa-trash-can{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6%22/%3E%3C/svg%3E")}
+        .fa-layer-group{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z%22/%3E%3Cpath d=%22M22 17.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65%22/%3E%3C/svg%3E")}
+        .fa-file-pen{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5M14 2v4a2 2 0 0 0 2 2h4%22/%3E%3Cpath d=%22M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z%22/%3E%3C/svg%3E")}
+        .fa-bullseye{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%226%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222%22/%3E%3C/svg%3E")}
+        .fa-bolt{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z%22/%3E%3C/svg%3E")}
+        .fa-xmark{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M18 6 6 18M6 6l12 12%22/%3E%3C/svg%3E")}
+        .fa-triangle-exclamation{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01%22/%3E%3C/svg%3E")}
+        .fa-rotate-left{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5%22/%3E%3C/svg%3E")}
+        .fa-sparkles{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z%22/%3E%3C/svg%3E")}
+        .fa-pen-to-square{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7%22/%3E%3Cpath d=%22M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z%22/%3E%3C/svg%3E")}
+        .fa-pen{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z%22/%3E%3C/svg%3E")}
+        .fa-lightbulb{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4%22/%3E%3C/svg%3E")}
+        .fa-floppy-disk{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z%22/%3E%3Cpath d=%22M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7%22/%3E%3C/svg%3E")}
+        .fa-circle-xmark{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22m15 9-6 6M9 9l6 6%22/%3E%3C/svg%3E")}
+        .fa-circle-info{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M12 16v-4M12 8h.01%22/%3E%3C/svg%3E")}
+        .fa-circle-check{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22m9 12 2 2 4-4%22/%3E%3C/svg%3E")}
+        .fa-chart-line{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 3v16a2 2 0 0 0 2 2h16M19 9l-5 5-4-4-3 3%22/%3E%3C/svg%3E")}
+        .fa-trash{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6%22/%3E%3C/svg%3E")}
+        .fa-check-circle{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22m9 12 2 2 4-4%22/%3E%3C/svg%3E")}
+        .fa-chevron-down{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E")}
+        .fa-book-open{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z%22/%3E%3C/svg%3E")}
+        .fa-folder{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3C/svg%3E")}
+        .fa-folder-plus{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z%22/%3E%3Cpath d=%22M12 10v6M9 13h6%22/%3E%3C/svg%3E")}
+        .fa-folder-open{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2%22/%3E%3C/svg%3E")}
+        .fa-arrow-left{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 19-7-7 7-7M19 12H5%22/%3E%3C/svg%3E")}
+        .fa-chevron-right{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m9 18 6-6-6-6%22/%3E%3C/svg%3E")}
+        /* ---------- Mobile app feel ---------- */
+        html { -webkit-text-size-adjust: 100%; }
+        body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+        button, select { touch-action: manipulation; }
+        @media (max-width: 767px) {
+            input:not([type="checkbox"]), select, textarea { font-size: 16px !important; }
+        }
+        .mnav-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px 6px; font-size:10px; font-weight:600; color:#64748b; cursor:pointer; }
+        html.dark .mnav-btn { color: #94a3b8; }
+        .mnav-btn .mnav-ic { width:56px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:17px; transition: background .2s, color .2s; }
+        .mnav-btn[aria-current="page"] { color: var(--brand-700); }
+        .mnav-btn[aria-current="page"] .mnav-ic { background: var(--brand-100); color: var(--brand-700); }
+        html.dark .mnav-btn[aria-current="page"] { color: rgb(var(--brand-300-rgb)); }
+        html.dark .mnav-btn[aria-current="page"] .mnav-ic { background: rgb(var(--brand-500-rgb) / .25); color: rgb(var(--brand-200-rgb)); box-shadow: inset 0 0 0 1px rgb(var(--brand-400-rgb) / .35); }
+
+        /* ---------- Folder cards ---------- */
+        .folder-card { position: relative; }
+        .folder-card::before { content:""; position:absolute; left:0; top:-13px; width:96px; height:16px; border-radius:10px 10px 0 0; background: var(--brand-200); }
+        html.dark .folder-card::before { background: rgb(var(--brand-500-rgb) / .45); }
+        html.dark .folder-card.is-current::before, .folder-card.is-current::before { background: linear-gradient(90deg, var(--grad-from), var(--grad-to)); }
+        /* Dynamic Accent CSS Variables (default: violet). Colors are stored as RGB triplets so Tailwind opacity (e.g. bg-brand-500/20) works. */
+        :root {
+            --brand-50-rgb: 245 243 255; --brand-100-rgb: 237 233 254; --brand-200-rgb: 221 214 254; --brand-300-rgb: 196 181 253; --brand-400-rgb: 167 139 250; --brand-500-rgb: 139 92 246; --brand-600-rgb: 124 58 237; --brand-700-rgb: 109 40 217; --brand-800-rgb: 91 33 182; --brand-900-rgb: 76 29 149;
+            --brand-50: rgb(var(--brand-50-rgb)); --brand-100: rgb(var(--brand-100-rgb)); --brand-200: rgb(var(--brand-200-rgb)); --brand-300: rgb(var(--brand-300-rgb)); --brand-400: rgb(var(--brand-400-rgb)); --brand-500: rgb(var(--brand-500-rgb)); --brand-600: rgb(var(--brand-600-rgb)); --brand-700: rgb(var(--brand-700-rgb)); --brand-800: rgb(var(--brand-800-rgb)); --brand-900: rgb(var(--brand-900-rgb));
+            --ui-scale: 16px;
+            --grad-from-rgb: 248 113 113; --grad-to-rgb: 139 92 246; --grad-from-h-rgb: 251 154 154; --grad-to-h-rgb: 167 139 250;
+            --grad-from: rgb(var(--grad-from-rgb)); --grad-to: rgb(var(--grad-to-rgb));
+            --grad-from-h: rgb(var(--grad-from-h-rgb)); --grad-to-h: rgb(var(--grad-to-h-rgb));
+        }
+
+        [data-accent="indigo"] { --brand-50-rgb: 238 242 255; --brand-100-rgb: 224 231 255; --brand-200-rgb: 199 210 254; --brand-300-rgb: 165 180 252; --brand-400-rgb: 129 140 248; --brand-500-rgb: 99 102 241; --brand-600-rgb: 79 70 229; --brand-700-rgb: 67 56 202; --brand-800-rgb: 55 48 163; --brand-900-rgb: 49 46 129; }
+
+        [data-accent="purple"] { --brand-50-rgb: 250 245 255; --brand-100-rgb: 243 232 255; --brand-200-rgb: 233 213 255; --brand-300-rgb: 216 180 254; --brand-400-rgb: 192 132 252; --brand-500-rgb: 168 85 247; --brand-600-rgb: 147 51 234; --brand-700-rgb: 126 34 206; --brand-800-rgb: 107 33 168; --brand-900-rgb: 88 28 135; }
+
+        [data-accent="fuchsia"] { --brand-50-rgb: 253 244 255; --brand-100-rgb: 250 232 255; --brand-200-rgb: 245 208 254; --brand-300-rgb: 240 171 252; --brand-400-rgb: 232 121 249; --brand-500-rgb: 217 70 239; --brand-600-rgb: 192 38 211; --brand-700-rgb: 162 28 175; --brand-800-rgb: 134 25 143; --brand-900-rgb: 112 26 117; }
+
+        [data-accent="emerald"] { --brand-50-rgb: 236 253 245; --brand-100-rgb: 209 250 229; --brand-200-rgb: 167 243 208; --brand-300-rgb: 110 231 183; --brand-400-rgb: 52 211 153; --brand-500-rgb: 16 185 129; --brand-600-rgb: 5 150 105; --brand-700-rgb: 4 120 87; --brand-800-rgb: 6 95 70; --brand-900-rgb: 6 78 59; }
+
+        /* Non-default accents derive their gradient from the accent itself */
+        [data-accent="indigo"], [data-accent="purple"], [data-accent="fuchsia"], [data-accent="emerald"] {
+            --grad-from-rgb: var(--brand-400-rgb); --grad-to-rgb: var(--brand-600-rgb);
+            --grad-from-h-rgb: var(--brand-200-rgb); --grad-to-h-rgb: var(--brand-500-rgb);
+        }
+
+        html {
+            font-size: var(--ui-scale);
+        }
+
+        /* ===================== Midnight + Coral/Violet design system ===================== */
+        /* Dark canvas */
+        html.dark body {
+            background:
+                radial-gradient(60rem 32rem at 12% -8%, rgb(var(--brand-500-rgb) / 0.10), transparent 60%),
+                radial-gradient(46rem 28rem at 100% 0%, rgb(var(--grad-from-rgb) / 0.06), transparent 60%),
+                #0b0f19;
+            background-attachment: fixed;
+            color: #e2e8f0;
+        }
+        /* Light canvas */
+        html:not(.dark) body { background: #f8fafc; color: #1e293b; }
+        html { color-scheme: light; }
+        html.dark { color-scheme: dark; }
+
+        /* Safety net: any element without its own dark variant still stays readable (low specificity, so real dark: classes win) */
+        html.dark :where(.text-slate-400, .text-slate-500) { color: #94a3b8; }
+        html.dark :where(.text-slate-600, .text-slate-700) { color: #cbd5e1; }
+        html.dark :where(.text-slate-800, .text-slate-900) { color: #e2e8f0; }
+        html.dark :where(.bg-white) { background-color: #141a2b; }
+        html.dark :where(.bg-slate-50, .bg-slate-100) { background-color: #1e2538; }
+        html.dark :where(.border-slate-100) { border-color: rgba(51, 65, 85, 0.5); }
+        html.dark :where(.border-slate-200, .border-slate-300) { border-color: #334155; }
+
+        /* Brand gradient: primary buttons, active nav icon, logo, bars */
+        button.bg-brand-600,
+        .nav-btn > div.bg-brand-600,
+        .grad-bg {
+            background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to)) !important;
+        }
+        .grad-bg-r { background-image: linear-gradient(90deg, var(--grad-from), var(--grad-to)); }
+        html.dark .grad-dark { background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to)) !important; }
+        button.bg-brand-600 {
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(15, 10, 40, 0.35);
+            box-shadow: 0 4px 14px -4px rgb(var(--brand-500-rgb) / 0.45);
+            transition: filter .15s ease, box-shadow .15s ease, transform .1s ease;
+        }
+        button.bg-brand-600:hover {
+            background-image: linear-gradient(135deg, var(--grad-from-h), var(--grad-to-h)) !important;
+            box-shadow: 0 8px 22px -6px rgb(var(--brand-500-rgb) / 0.60);
+        }
+        button.bg-brand-600:active { transform: translateY(1px); }
+        button.bg-brand-600:focus-visible { outline: 2px solid rgb(var(--brand-300-rgb)); outline-offset: 2px; }
+
+        /* Inputs: violet glow on focus (both themes) */
+        input:not([type="checkbox"]):not([type="range"]):focus, select:focus, textarea:focus {
+            outline: none !important;
+            border-color: var(--brand-500) !important;
+            box-shadow: 0 0 0 3px rgb(var(--brand-500-rgb) / 0.25) !important;
+        }
+        html.dark input:not([type="checkbox"]):not([type="range"]):focus, html.dark select:focus, html.dark textarea:focus {
+            box-shadow: 0 0 0 3px rgb(var(--brand-500-rgb) / 0.35), 0 0 16px rgb(var(--grad-from-rgb) / 0.18) !important;
+        }
+        html:not(.dark) input:not([type="checkbox"]):not([type="range"]):not([class*="bg-transparent"]) { background-color: #ffffff; }
+        html.dark input:not([type="checkbox"]):not([type="range"]):not([class*="bg-transparent"]) { background-color: #1e2538; }
+        html:not(.dark) input[class~="bg-slate-50"], html:not(.dark) .cs-wrap > button { background-color: #ffffff; border-color: #cbd5e1; }
+        html.dark ::placeholder { color: #8392a8; }
+        html:not(.dark) ::placeholder { color: #94a3b8; }
+
+        /* Dropdown panels */
+        button.bg-brand-600:disabled, button.bg-brand-600:disabled:hover {
+            background-image: none !important; background-color: #e2e8f0; color: #64748b; text-shadow: none; box-shadow: none; cursor: not-allowed; transform: none;
+        }
+        html.dark button.bg-brand-600:disabled, html.dark button.bg-brand-600:disabled:hover { background-color: #1e2538; color: #64748b; }
+        .cs-panel button:hover { box-shadow: inset 3px 0 0 var(--grad-from); }
+        .cs-panel button.cs-selected { box-shadow: inset 3px 0 0 var(--grad-from); }
+
+        /* Card depth */
+        html.dark [class*="bg-[#141a2b]"] {
+            box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+        }
+        html:not(.dark) .bg-white:is(.rounded-2xl, .rounded-3xl) {
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.10);
+        }
+
+        /* Theme switch (sun / moon) */
+        .theme-switch { display: inline-flex; align-items: center; padding: 7px 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .theme-switch .ts-track {
+            position: relative; width: 56px; height: 30px; border-radius: 999px;
+            background: #e2e8f0; border: 1px solid #cbd5e1; transition: background .25s, border-color .25s;
+        }
+        html.dark .theme-switch .ts-track { background: #1e2538; border-color: #334155; }
+        .theme-switch .ts-thumb {
+            position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
+            background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+            color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px;
+            box-shadow: 0 2px 8px rgb(var(--brand-500-rgb) / 0.45); transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+        }
+        html.dark .theme-switch .ts-thumb { transform: translateX(26px); }
+        .theme-switch .ts-sun { display: inline-block; }
+        .theme-switch .ts-moon { display: none; }
+        html.dark .theme-switch .ts-sun { display: none; }
+        html.dark .theme-switch .ts-moon { display: inline-block; }
+        .ts-mini { display: inline-flex; flex-shrink: 0; }
+        .ts-mini .ts-track { position: relative; width: 32px; height: 18px; border-radius: 999px; background: #e2e8f0; border: 1px solid #cbd5e1; transition: background .25s, border-color .25s; }
+        html.dark .ts-mini .ts-track { background: #1e2538; border-color: #334155; }
+        .ts-mini .ts-thumb { position: absolute; top: 1px; left: 1px; width: 14px; height: 14px; border-radius: 50%; background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to)); box-shadow: 0 1px 5px rgb(var(--brand-500-rgb) / 0.5); transition: transform .25s cubic-bezier(.4, 0, .2, 1); }
+        html.dark .ts-mini .ts-thumb { transform: translateX(14px); }
+        .theme-switch:focus-visible .ts-track { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+
+        /* Compact Mode Adjustments */
+        body.ui-compact .compact-pad {
+            padding: 0.75rem !important;
+        }
+        body.ui-compact .compact-space > * + * {
+            margin-top: 0.75rem !important;
+        }
+
+        /* Custom scrollbar for sleek UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-300">
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-5 transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base">Settings</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Customize your workspace comfort</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Theme Mode -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Theme Mode</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="setDarkMode(false)" id="setting-theme-light" class="p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 flex items-center gap-2.5 text-left transition cursor-pointer">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-sun"></i></span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Clean Light</div>
+                            <div class="text-[10px] text-slate-500">Daylight crisp</div>
+                        </div>
+                    </button>
+                    <button onclick="setDarkMode(true)" id="setting-theme-dark" class="p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 flex items-center gap-2.5 text-left transition cursor-pointer">
+                        <span class="w-7 h-7 rounded-lg grad-bg text-white flex items-center justify-center text-sm"><i class="fa-solid fa-moon"></i></span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Midnight Coral</div>
+                            <div class="text-[10px] text-slate-500">Dark, coral &amp; violet</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Accent Color -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Accent Color</label>
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                    <button onclick="setAccentColor('midnight')" data-accent-btn="midnight" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="w-5 h-5 rounded-full grad-bg shadow-xs" style="background-image:linear-gradient(135deg,#f87171,#8b5cf6)"></span>
+                        <span>Coral</span>
+                    </button>
+                    <button onclick="setAccentColor('indigo')" data-accent-btn="indigo" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="w-5 h-5 rounded-full bg-indigo-500 shadow-xs"></span>
+                        <span class="text-slate-700 dark:text-slate-200">Indigo</span>
+                    </button>
+                    <button onclick="setAccentColor('purple')" data-accent-btn="purple" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="w-5 h-5 rounded-full bg-purple-500 shadow-xs"></span>
+                        <span class="text-slate-700 dark:text-slate-200">Purple</span>
+                    </button>
+                    <button onclick="setAccentColor('fuchsia')" data-accent-btn="fuchsia" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="w-5 h-5 rounded-full bg-fuchsia-500 shadow-xs"></span>
+                        <span class="text-slate-700 dark:text-slate-200">Fuchsia</span>
+                    </button>
+                    <button onclick="setAccentColor('emerald')" data-accent-btn="emerald" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="w-5 h-5 rounded-full bg-emerald-500 shadow-xs"></span>
+                        <span class="text-slate-700 dark:text-slate-200">Emerald</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Font Scale -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Text Scale</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setFontScale('small')" data-scale-btn="small" class="scale-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Small</button>
+                    <button onclick="setFontScale('default')" data-scale-btn="default" class="scale-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Default</button>
+                    <button onclick="setFontScale('large')" data-scale-btn="large" class="scale-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Large</button>
+                </div>
+            </div>
+
+            <!-- Layout Density -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Layout Density</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setDensity('comfortable')" data-density-btn="comfortable" class="density-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Comfortable</button>
+                    <button onclick="setDensity('compact')" data-density-btn="compact" class="density-btn py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Compact</button>
+                </div>
+            </div>
+
+            <!-- Reset Data Section -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700/50 space-y-2.5">
+                <button id="reset-trigger-btn" onclick="promptResetConfirmation()" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-500/50 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+                </button>
+
+                <!-- Inline Confirmation Prompt (Replaces native confirm) -->
+                <div id="reset-confirm-box" class="hidden p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/40 space-y-2.5">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-0.5 text-sm"></i>
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold text-rose-900 dark:text-rose-200">Are you sure?</p>
+                            <p class="text-[11px] text-rose-700 dark:text-rose-300/90 leading-relaxed">
+                                Pressing <strong>Yes</strong> will erase all your entered scores, custom semester/activity/quiz/exam names, added semesters, and GWA subjects, restoring the workspace to the original starting defaults. Your saved year folders are kept.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="cancelResetConfirmation()" class="py-2 px-3 rounded-xl bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                            Cancel
+                        </button>
+                        <button onclick="confirmResetAllData()" class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                            Yes, Reset Everything
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-1">
+                <button onclick="closeSettingsModal()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition cursor-pointer">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Year Modal -->
+    <div id="archive-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-folder-plus"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base">Save Year to Folder</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Keep a snapshot of your grades</p>
+                    </div>
+                </div>
+                <button onclick="closeArchiveModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="archive-name">Folder name</label>
+                <input id="archive-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:border-brand-500 outline-none" placeholder="e.g. AY 2026–2027" oninput="renderArchivePreview()">
+            </div>
+
+            <div id="archive-preview" class="rounded-2xl bg-slate-50 dark:bg-[#1e2538]/70 border border-slate-200/70 dark:border-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></div>
+
+            <label class="flex items-start gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                <input type="checkbox" id="archive-clear" checked onchange="syncArchiveModal()" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
+                <span>Start the next academic year with a clean workspace<span class="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">Uncheck to just save a backup copy and keep working.</span></span>
+            </label>
+
+            <div id="archive-next-wrap" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="archive-next">Next year name</label>
+                    <input id="archive-next" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:border-brand-500 outline-none">
+                </div>
+                <label class="flex items-start gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                    <input type="checkbox" id="archive-keep-gwa" checked class="mt-0.5 rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
+                    <span>Keep my GWA subject names &amp; units<span class="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">Only the grades are cleared.</span></span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closeArchiveModal()" class="py-3 rounded-xl bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Cancel</button>
+                <button onclick="confirmArchive()" id="archive-confirm-btn" class="py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition cursor-pointer">Save Folder</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar Navigation (Always Visible) -->
+        <aside id="sidebar" class="w-full md:w-72 sticky top-0 z-30 md:z-auto pt-[env(safe-area-inset-top)] md:pt-0 backdrop-blur-xl md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-[#0b0f19]/95 dark:backdrop-blur-xl border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700/50 flex flex-col justify-between transition-all duration-300">
+            <div class="min-h-0 md:overflow-y-auto">
+                <!-- Brand Logo -->
+                <div class="p-4 md:p-6 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl grad-bg text-white flex items-center justify-center text-lg shadow-md shadow-brand-500/25">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg text-slate-800 dark:text-slate-200 leading-tight">AcadCalc</h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Student Grade Toolkit</p>
+                        </div>
+                    </div>
+                    <!-- Mobile Quick Theme & Settings -->
+                    <div class="flex md:hidden items-center gap-1.5">
+                        <button type="button" onclick="toggleDarkMode()" role="switch" aria-checked="true" aria-label="Toggle light / dark mode" class="theme-btn p-3 rounded-xl bg-slate-50 dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Toggle Dark Mode">
+                            <i class="fa-solid fa-moon text-brand-600 dark:hidden"></i>
+                            <i class="fa-solid fa-sun hidden dark:inline text-amber-300"></i>
+                        </button>
+                        <button onclick="openSettingsModal()" class="p-3 rounded-xl bg-slate-50 dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Settings" aria-label="Settings">
+                            <i class="fa-solid fa-sliders"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="hidden md:grid p-4 grid-cols-1 gap-1.5">
+                    <p class="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Calculators</p>
+                    
+                    <button onclick="switchTab('passing')" id="nav-passing" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 md:px-4 md:py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-brand-50 text-brand-700 shadow-xs">
+                        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <div class="leading-tight truncate">Score Calculator</div>
+                            <div class="text-[11px] font-normal opacity-75 truncate">Exam & Quiz targets</div>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('grade')" id="nav-grade" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 md:px-4 md:py-3.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-brand-500/10 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200">
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1e2538] text-slate-500 dark:text-brand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <div class="leading-tight truncate">Grade Calculator</div>
+                            <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">Per semester breakdown</div>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('gwa')" id="nav-gwa" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 md:px-4 md:py-3.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-brand-500/10 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200">
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1e2538] text-slate-500 dark:text-brand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <div class="leading-tight truncate">GWA Calculator</div>
+                            <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">General Weighted Average</div>
+                        </div>
+                    </button>
+                
+                    <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Academic Years</p>
+                    <button onclick="switchTab('years')" id="nav-years" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 md:px-4 md:py-3.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-brand-500/10 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200">
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1e2538] text-slate-500 dark:text-brand-300 flex items-center justify-center shrink-0 transition-colors">
+                            <i class="fa-solid fa-folder"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <div class="leading-tight truncate">Year Folders</div>
+                            <div id="nav-years-sub" class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">Saved grades by year</div>
+                        </div>
+                    </button>
+                    <div id="sidebar-folders" class="ml-7 pl-2 border-l border-slate-200 dark:border-slate-700/60 space-y-0.5"></div>
+                </nav>
+            </div>
+
+            <!-- Footer Controls & Info Card -->
+            <div class="hidden md:block p-4 m-4 rounded-2xl bg-slate-50 dark:bg-[#1e2538]/60 border border-slate-200/70 dark:border-slate-700/50 space-y-3">
+                <!-- Quick Dark Mode & Settings Bar -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="toggleDarkMode()" role="switch" aria-checked="true" aria-label="Toggle light / dark mode" title="Switch light / dark mode" class="theme-btn py-2 pl-2.5 pr-2 rounded-xl bg-white dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-brand-500 transition flex items-center justify-between gap-1.5 cursor-pointer">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                            <i class="fa-solid fa-moon text-brand-600 dark:hidden"></i>
+                            <i class="fa-solid fa-sun text-amber-300 hidden dark:inline"></i>
+                            <span class="truncate dark:hidden">Light</span>
+                            <span class="truncate hidden dark:inline">Dark</span>
+                        </span>
+                        <span class="ts-mini" aria-hidden="true"><span class="ts-track"><span class="ts-thumb"></span></span></span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-brand-500 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-sliders text-brand-600 dark:text-brand-300"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                        <i class="fa-solid fa-circle-info text-brand-500 dark:text-brand-300"></i>
+                        <span>Auto-Saving Enabled</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Click any semester, subject, activity, quiz, exam, or folder name to rename it directly.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6 lg:p-10 max-w-6xl mx-auto w-full">
+
+            <!-- Toast Notification Box -->
+            <div id="toast-box" class="fixed bottom-24 left-4 right-4 md:bottom-5 md:left-auto md:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+                <div class="bg-slate-800 dark:bg-[#1e2538] border dark:border-slate-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+                    <i class="fa-solid fa-check-circle text-emerald-400"></i>
+                    <span id="toast-message">Action completed</span>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- 1. EXAM OR QUIZ PASSING CALCULATOR                                   -->
+            <!-- ===================================================================== -->
+            <section id="section-passing" class="calculator-section space-y-6 compact-space">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 mb-2">
+                            <i class="fa-solid fa-bullseye"></i> Score Analyzer
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">Score Calculator</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Check your current percentage and see exact passing thresholds for 60%, 70%, 80%, or a custom target.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Input Card -->
+                    <div class="lg:col-span-5 bg-white dark:bg-[#141a2b] dark:backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-xs p-6 compact-pad space-y-5">
+                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base border-b border-slate-100 dark:border-slate-700/50 pb-3">Enter Your Assessment Details</h3>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Your Score</label>
+                            <div class="relative">
+                                <input type="number" id="pass-score" value="0" min="0" step="any" oninput="calculatePassing()"
+                                    class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-800 dark:text-slate-200 focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none transition" placeholder="0">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 dark:text-slate-400">PTS</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Overall / Total Items</label>
+                            <div class="relative">
+                                <input type="number" id="pass-total" value="0" min="0" step="any" oninput="calculatePassing()"
+                                    class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-800 dark:text-slate-200 focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none transition" placeholder="0">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 dark:text-slate-400">ITEMS</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Custom Target Percentage (%)</label>
+                            <div class="relative">
+                                <input type="number" id="pass-custom-pct" value="0" min="0" max="100" step="any" oninput="calculatePassing()"
+                                    class="w-full px-4 py-3.5 rounded-xl bg-brand-50/50 dark:bg-brand-500/10 border border-brand-200 dark:border-slate-700 text-lg font-bold text-brand-700 dark:text-slate-300 focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none transition" placeholder="0">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-brand-500 dark:text-brand-300">%</span>
+                            </div>
+                        </div>
+
+                        <!-- Save to Grade Calculator Section -->
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-700/50 space-y-3">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Send Score to Grade Calculator</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="pass-target-semester" onchange="onPassingTargetChange('semester', this.value)" data-cs-class="min-w-0" class="hidden"></select>
+                                <select id="pass-target-subject" onchange="onPassingTargetChange('subject', this.value)" data-cs-class="min-w-0" data-cs-align="right" class="hidden"></select>
+                            </div>
+
+                            <!-- Category Buttons (Activity, Quiz, Exam) -->
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectPassingCategory('activities')" data-pass-cat="activities"
+                                    class="pass-cat-btn py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <i class="fa-solid fa-file-pen"></i>
+                                    <span>Activity</span>
+                                </button>
+                                <button type="button" onclick="selectPassingCategory('quizzes')" data-pass-cat="quizzes"
+                                    class="pass-cat-btn py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    <span>Quiz</span>
+                                </button>
+                                <button type="button" onclick="selectPassingCategory('exams')" data-pass-cat="exams"
+                                    class="pass-cat-btn py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                    <span>Exam</span>
+                                </button>
+                            </div>
+
+                            <!-- Target Item Dropdown + Save Button -->
+                            <div class="flex items-center gap-2">
+                                <select id="pass-target-item" onchange="onPassingTargetChange('item', this.value)" data-cs-class="flex-1 min-w-0" class="hidden"></select>
+                                <button type="button" onclick="savePassingScoreToGrade()"
+                                    class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs shadow-brand-600/25 transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Save</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Card -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <!-- Current Percentage Banner -->
+                        <div class="bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-[#1e2538] dark:via-[#1e2538] dark:to-brand-900 border border-transparent dark:border-slate-700 rounded-2xl p-6 compact-pad text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-300 dark:text-brand-300">Your Current Percentage</p>
+                                <div class="flex items-baseline gap-3 mt-1">
+                                    <span id="pass-current-pct" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0.00%</span>
+                                    <span id="pass-fraction-display" class="text-sm text-slate-300 dark:text-slate-400 font-medium">(0 / 0)</span>
+                                </div>
+                            </div>
+                            <div class="w-full sm:w-auto">
+                                <div class="h-2.5 w-full sm:w-44 bg-slate-700/80 dark:bg-[#1e2538] rounded-full overflow-hidden">
+                                    <div id="pass-progress-bar" class="h-full grad-bg-r rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <p id="pass-zero-base-note" class="text-[11px] text-slate-300 dark:text-slate-400 mt-2 text-right">Raw percentage score</p>
+                            </div>
+                        </div>
+
+                        <!-- Threshold Cards Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="passing-cards-container">
+                            <!-- Dynamically populated 60%, 70%, 80%, Custom % -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- 2. GRADE CALCULATOR (PER SEMESTER)                                    -->
+            <!-- ===================================================================== -->
+            <section id="section-grade" class="calculator-section hidden space-y-6 compact-space">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 mb-2">
+                            <i class="fa-solid fa-layer-group"></i> Term Breakdown
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">Grade Calculator</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Customize category weights, edit names inline, and add semesters, subjects, activities, quizzes, or exams.</p>
+                    </div>
+                    <button onclick="addSemester()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/25 transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-plus"></i> Add Semester
+                    </button>
+                </div>
+
+                <!-- Overall All-Semesters Summary Strip -->
+                <div class="bg-white dark:bg-[#141a2b] dark:backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 sm:p-5 compact-pad shadow-xs flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cumulative Semester Average</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Average across <span id="total-semesters-count" class="font-bold text-slate-700 dark:text-slate-200">1</span> semester(s)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-3">
+                        <span id="cumulative-semester-grade" class="text-3xl font-extrabold text-slate-800 dark:text-slate-200">0.00%</span>
+                    </div>
+                </div>
+
+                <!-- Semesters Container -->
+                <div class="flex items-center justify-end gap-2">
+                    <button onclick="setAllSections(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition cursor-pointer">Expand all</button>
+                    <button onclick="setAllSections(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition cursor-pointer">Collapse all</button>
+                </div>
+
+                <div id="semesters-container" class="space-y-8 compact-space">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- 3. GWA CALCULATOR                                                     -->
+            <!-- ===================================================================== -->
+            <section id="section-gwa" class="calculator-section hidden space-y-6 compact-space">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 mb-2">
+                            <i class="fa-solid fa-award"></i> General Weighted Average
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">GWA Calculator</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Input your subject final grades (and optional units/weights) to compute your overall GWA.</p>
+                    </div>
+                    <button onclick="addGwaSubject()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/25 transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-plus"></i> Add Subject
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Subject List -->
+                    <div class="lg:col-span-8 bg-white dark:bg-[#141a2b] dark:backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-xs overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60 dark:bg-[#1e2538]/60">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-slate-800 dark:text-slate-200 text-sm">Enrolled Subjects</h3>
+                                <span id="gwa-subject-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 dark:bg-brand-500/25 text-slate-700 dark:text-slate-200">3</span>
+                            </div>
+                            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                                <input type="checkbox" id="gwa-use-units" checked onchange="calculateGwa()" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
+                                <span>Weight by Credit Units</span>
+                            </label>
+                        </div>
+
+                        <!-- Table Header -->
+                        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-slate-50 dark:bg-[#1e2538] border-b border-slate-100 dark:border-slate-700/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <div class="col-span-6">Subject Name (Editable)</div>
+                            <div class="col-span-2 text-center unit-col">Units</div>
+                            <div class="col-span-3 text-center">Final Grade</div>
+                            <div class="col-span-1 text-right">Action</div>
+                        </div>
+
+                        <!-- Rows Container -->
+                        <div id="gwa-subjects-container" class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                            <!-- Rendered via JS -->
+                        </div>
+
+                        <div class="p-4 bg-slate-50/50 dark:bg-[#1e2538]/40 border-t border-slate-100 dark:border-slate-700/50">
+                            <button onclick="addGwaSubject()" class="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-brand-300 hover:text-brand-600 dark:hover:text-slate-100 hover:border-brand-300 dark:hover:border-brand-500 hover:bg-brand-50/40 dark:hover:bg-brand-500/10 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Add Another Subject
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- GWA Result Card -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] border border-transparent dark:border-brand-500/40 rounded-2xl p-6 compact-pad text-white shadow-lg shadow-brand-600/20">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-brand-200 dark:text-slate-300">Overall Computed GWA</p>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span id="gwa-result-value" class="text-5xl font-extrabold tracking-tight">0.00</span>
+                            </div>
+                            <div id="gwa-standing-badge" class="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/15 backdrop-blur-xs text-xs font-semibold text-white">
+                                <i class="fa-solid fa-sparkles"></i>
+                                <span>Enter grades to evaluate</span>
+                            </div>
+
+                            <div class="mt-6 pt-5 border-t border-white/15 space-y-2.5 text-xs">
+                                <div class="flex justify-between text-brand-100 dark:text-slate-300">
+                                    <span>Subjects Counted:</span>
+                                    <span id="gwa-counted-subjects" class="font-bold text-white">0</span>
+                                </div>
+                                <div class="flex justify-between text-brand-100 dark:text-slate-300 unit-summary-row">
+                                    <span>Total Credit Units:</span>
+                                    <span id="gwa-total-units" class="font-bold text-white">0</span>
+                                </div>
+                                <div class="flex justify-between text-brand-100 dark:text-slate-300">
+                                    <span>Calculation Mode:</span>
+                                    <span id="gwa-mode-label" class="font-bold text-white">Unit-Weighted</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-[#141a2b] dark:backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-5 text-xs text-slate-500 dark:text-slate-400 space-y-2">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> Supports Both Grading Scales
+                            </h4>
+                            <p class="leading-relaxed">Works seamlessly whether you input <strong>1.00 – 5.00</strong> college grades (Philippine GWA scale) or <strong>75 – 100</strong> percentage grades. Toggle <em>Weight by Credit Units</em> off for a simple average.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- 4. ACADEMIC YEAR FOLDERS                                              -->
+            <!-- ===================================================================== -->
+            <section id="section-years" class="calculator-section hidden space-y-6 compact-space">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 mb-2">
+                            <i class="fa-solid fa-folder"></i> Academic Years
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">Year Folders</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Moving up? Save this year's grades into a folder, then start the next year with a clean workspace.</p>
+                    </div>
+                    <button onclick="openArchiveModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/25 transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-folder-plus"></i> Save Year &amp; Start Next
+                    </button>
+                </div>
+                <div id="years-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-9 pt-4"></div>
+            </section>
+
+            <section id="section-folder" class="calculator-section hidden space-y-6 compact-space">
+                <div id="folder-view"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Mobile bottom tab bar -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0b0f19]/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-700/50 pb-[env(safe-area-inset-bottom)]" aria-label="Main navigation">
+        <div class="grid grid-cols-4">
+            <button type="button" class="mnav-btn" data-tab="passing" onclick="switchTab('passing')"><span class="mnav-ic"><i class="fa-solid fa-bullseye"></i></span><span>Score</span></button>
+            <button type="button" class="mnav-btn" data-tab="grade" onclick="switchTab('grade')"><span class="mnav-ic"><i class="fa-solid fa-layer-group"></i></span><span>Grades</span></button>
+            <button type="button" class="mnav-btn" data-tab="gwa" onclick="switchTab('gwa')"><span class="mnav-ic"><i class="fa-solid fa-award"></i></span><span>GWA</span></button>
+            <button type="button" class="mnav-btn" data-tab="years" onclick="switchTab('years')"><span class="mnav-ic"><i class="fa-solid fa-folder"></i></span><span>Years</span></button>
+        </div>
+    </nav>
+
+    <script>
+        // =========================================================================
+        // STATE MANAGEMENT & DEFAULT FACTORIES
+        // =========================================================================
+        const STORAGE_KEY = 'acadcalc_state_v3';
+
+        function uid(prefix) {
+            return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        }
+
+        function createDefaultSubject(num) {
+            const s = uid('s');
+            return {
+                id: uid('subj'),
+                name: `Subject ${num}`,
+                weights: { activities: 30, quizzes: 30, exams: 40 },
+                customCategories: [],
+                activities: [
+                    { id: `act-1-${s}`, name: 'Activity 1', score: 0, total: 0 },
+                    { id: `act-2-${s}`, name: 'Activity 2', score: 0, total: 0 }
+                ],
+                quizzes: [
+                    { id: `quiz-1-${s}`, name: 'Quiz 1', score: 0, total: 0 },
+                    { id: `quiz-2-${s}`, name: 'Quiz 2', score: 0, total: 0 }
+                ],
+                exams: [
+                    { id: `exam-1-${s}`, name: 'Midterm / Final Exam', score: 0, total: 0 }
+                ]
+            };
+        }
+
+        function createDefaultSemester(num) {
+            return {
+                id: uid('sem'),
+                name: `Semester ${num}`,
+                subjects: [createDefaultSubject(1)]
+            };
+        }
+
+        function findSubject(subId) {
+            for (const sem of appState.semesters) {
+                const sub = sem.subjects.find(s => s.id === subId);
+                if (sub) return { sem, sub };
+            }
+            return null;
+        }
+
+        function defaultYearName() {
+            const d = new Date();
+            const start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+            return `AY ${start}–${start + 1}`;
+        }
+
+        function getDefaultState() {
+            return {
+                activeTab: 'passing',
+                currentYearName: defaultYearName(),
+                open: {},
+                activeFolderId: '',
+                years: [],
+                ui: {
+                    darkMode: true,
+                    accent: 'midnight',
+                    themeV: 2,
+                    scale: 'default',
+                    density: 'comfortable'
+                },
+                passing: {
+                    score: 0,
+                    total: 0,
+                    customPct: 0,
+                    targetSemesterId: '',
+                    targetSubjectId: '',
+                    targetCategory: 'activities',
+                    targetItemId: ''
+                },
+                semesters: [createDefaultSemester(1)],
+                gwa: {
+                    useUnits: true,
+                    subjects: [
+                        { id: 'sub-1', name: 'Subject 1', units: 3, grade: '' },
+                        { id: 'sub-2', name: 'Subject 2', units: 3, grade: '' },
+                        { id: 'sub-3', name: 'Subject 3', units: 3, grade: '' }
+                    ]
+                }
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultState();
+                const parsed = JSON.parse(raw);
+                // Migrate older saves (semester held the categories directly) to semester > subject
+                (parsed.semesters || []).forEach(sem => {
+                    if (!Array.isArray(sem.subjects)) {
+                        sem.subjects = [{
+                            id: uid('subj'),
+                            name: 'Subject 1',
+                            weights: sem.weights || { activities: 30, quizzes: 30, exams: 40 },
+                            activities: sem.activities || [],
+                            quizzes: sem.quizzes || [],
+                            exams: sem.exams || []
+                        }];
+                        delete sem.weights; delete sem.activities; delete sem.quizzes; delete sem.exams;
+                    }
+                });
+                // Make sure every subject (workspace + saved folders) has a customCategories list
+                const ensureCats = sems => (sems || []).forEach(sem => (sem.subjects || []).forEach(sub => {
+                    if (!Array.isArray(sub.customCategories)) sub.customCategories = [];
+                }));
+                ensureCats(parsed.semesters);
+                (parsed.years || []).forEach(y => ensureCats(y.semesters));
+                const def = getDefaultState();
+                if (!parsed.ui || parsed.ui.themeV !== 2) {
+                    parsed.ui = { ...(parsed.ui || {}), themeV: 2 };
+                    if (!parsed.ui.accent || parsed.ui.accent === 'purple') parsed.ui.accent = 'midnight';
+                }
+                return {
+                    ...def,
+                    ...parsed,
+                    ui: { ...def.ui, ...(parsed.ui || {}) },
+                    passing: { ...def.passing, ...(parsed.passing || {}) },
+                    gwa: { ...def.gwa, ...(parsed.gwa || {}) }
+                };
+            } catch (e) {
+                return getDefaultState();
+            }
+        }
+
+        let appState = loadState();
+        // The dedicated theme key is the source of truth (defaults to dark)
+        try {
+            const storedTheme = localStorage.getItem('acadcalc_theme');
+            if (storedTheme === 'light' || storedTheme === 'dark') appState.ui.darkMode = storedTheme === 'dark';
+            else if (appState.ui.darkMode === undefined) appState.ui.darkMode = true;
+        } catch (e) {}
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const label = document.getElementById('toast-message');
+            if (!box || !label) return;
+            label.textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        function resetAllData() {
+            const currentUi = { ...appState.ui };
+            const keepYears = appState.years;
+            const keepYearName = appState.currentYearName;
+            appState = getDefaultState();
+            appState.ui = currentUi;
+            appState.years = keepYears;
+            appState.currentYearName = keepYearName;
+            saveState();
+            hydrateUI();
+            showToast('Reset to default values');
+        }
+
+        function promptResetConfirmation() {
+            document.getElementById('reset-trigger-btn').classList.add('hidden');
+            document.getElementById('reset-confirm-box').classList.remove('hidden');
+        }
+
+        function cancelResetConfirmation() {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+            document.getElementById('reset-trigger-btn').classList.remove('hidden');
+        }
+
+        function confirmResetAllData() {
+            cancelResetConfirmation();
+            resetAllData();
+            closeSettingsModal();
+        }
+
+        // =========================================================================
+        // UI SETTINGS & THEME MANAGEMENT
+        // =========================================================================
+        function openSettingsModal() {
+            cancelResetConfirmation();
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            cancelResetConfirmation();
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleDarkMode() {
+            appState.ui.darkMode = !appState.ui.darkMode;
+            saveState();
+            applyUiSettings();
+        }
+
+        function setDarkMode(isDark) {
+            appState.ui.darkMode = isDark;
+            saveState();
+            applyUiSettings();
+        }
+
+        function setAccentColor(accent) {
+            appState.ui.accent = accent;
+            saveState();
+            applyUiSettings();
+        }
+
+        function setFontScale(scale) {
+            appState.ui.scale = scale;
+            saveState();
+            applyUiSettings();
+        }
+
+        function setDensity(density) {
+            appState.ui.density = density;
+            saveState();
+            applyUiSettings();
+        }
+
+        function applyUiSettings() {
+            const { darkMode, accent, scale, density } = appState.ui;
+            const htmlEl = document.documentElement;
+
+            // Theme Mode (+ persist preference in its own key, read before first paint)
+            htmlEl.classList.toggle('dark', !!darkMode);
+            try { localStorage.setItem('acadcalc_theme', darkMode ? 'dark' : 'light'); } catch (e) {}
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', darkMode ? '#0b0f19' : '#ffffff');
+            document.querySelectorAll('.theme-switch, .theme-btn').forEach(sw => sw.setAttribute('aria-checked', darkMode ? 'true' : 'false'));
+
+            // Accent Color
+            htmlEl.setAttribute('data-accent', accent || 'midnight');
+
+            // Font Scale
+            const scaleMap = { small: '14.5px', default: '16px', large: '17.5px' };
+            htmlEl.style.setProperty('--ui-scale', scaleMap[scale] || '16px');
+
+            // Density
+            if (density === 'compact') {
+                document.body.classList.add('ui-compact');
+            } else {
+                document.body.classList.remove('ui-compact');
+            }
+
+            // Highlight active setting buttons inside modal
+            const lightBtn = document.getElementById('setting-theme-light');
+            const darkBtn = document.getElementById('setting-theme-dark');
+            if (lightBtn && darkBtn) {
+                lightBtn.classList.toggle('border-brand-500', !darkMode);
+                lightBtn.classList.toggle('bg-brand-50/50', !darkMode);
+                darkBtn.classList.toggle('border-brand-500', darkMode);
+                darkBtn.classList.toggle('bg-brand-500/10', darkMode);
+            }
+
+            document.querySelectorAll('.accent-btn').forEach(btn => {
+                const active = btn.getAttribute('data-accent-btn') === accent;
+                btn.classList.toggle('border-brand-500', active);
+                btn.classList.toggle('bg-brand-50', active);
+                btn.classList.toggle('dark:bg-brand-500/15', active);
+            });
+
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                const active = btn.getAttribute('data-scale-btn') === scale;
+                btn.classList.toggle('border-brand-500', active);
+                btn.classList.toggle('bg-brand-50', active);
+                btn.classList.toggle('dark:bg-brand-500/15', active);
+            });
+
+            document.querySelectorAll('.density-btn').forEach(btn => {
+                const active = btn.getAttribute('data-density-btn') === density;
+                btn.classList.toggle('border-brand-500', active);
+                btn.classList.toggle('bg-brand-50', active);
+                btn.classList.toggle('dark:bg-brand-500/15', active);
+            });
+        }
+
+        // =========================================================================
+        // NAVIGATION
+        // =========================================================================
+        function switchTab(tabName) {
+            if (tabName === 'folder' && !appState.years.some(y => y.id === appState.activeFolderId)) {
+                tabName = 'years';
+            }
+            appState.activeTab = tabName;
+            saveState();
+            const navKey = tabName === 'folder' ? 'years' : tabName;
+
+            document.querySelectorAll('.calculator-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            // Desktop sidebar buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-50', 'dark:bg-brand-500/15', 'text-brand-700', 'dark:text-slate-200', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-50', 'dark:hover:bg-brand-500/10', 'hover:text-slate-900', 'dark:hover:text-slate-100');
+                const iconBox = btn.querySelector('div:first-child');
+                iconBox.classList.remove('bg-brand-600', 'text-white');
+                iconBox.classList.add('bg-slate-100', 'dark:bg-[#1e2538]', 'text-slate-500', 'dark:text-brand-300');
+            });
+            const activeBtn = document.getElementById(`nav-${navKey}`);
+            activeBtn.classList.add('bg-brand-50', 'dark:bg-brand-500/15', 'text-brand-700', 'dark:text-slate-200', 'shadow-xs');
+            activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-50', 'dark:hover:bg-brand-500/10', 'hover:text-slate-900', 'dark:hover:text-slate-100');
+            const activeIcon = activeBtn.querySelector('div:first-child');
+            activeIcon.classList.add('bg-brand-600', 'text-white');
+            activeIcon.classList.remove('bg-slate-100', 'dark:bg-[#1e2538]', 'text-slate-500', 'dark:text-brand-300');
+
+            // Mobile bottom tab bar
+            document.querySelectorAll('.mnav-btn').forEach(b => {
+                if (b.dataset.tab === navKey) b.setAttribute('aria-current', 'page');
+                else b.removeAttribute('aria-current');
+            });
+
+            if (tabName === 'years') renderYears();
+            if (tabName === 'folder') renderFolderView();
+            renderSidebarFolders();
+            window.scrollTo({ top: 0 });
+        }
+
+        // =========================================================================
+        // 1. EXAM OR QUIZ PASSING CALCULATOR LOGIC
+        // =========================================================================
+        function selectPassingCategory(category) {
+            appState.passing.targetCategory = category;
+            appState.passing.targetItemId = '';
+            saveState();
+            syncPassingCategoryOptions();
+        }
+
+        function onPassingTargetChange(kind, value) {
+            if (kind === 'semester') {
+                appState.passing.targetSemesterId = value;
+                appState.passing.targetSubjectId = '';
+                appState.passing.targetItemId = '';
+            } else if (kind === 'subject') {
+                appState.passing.targetSubjectId = value;
+                appState.passing.targetItemId = '';
+            } else {
+                appState.passing.targetItemId = value;
+            }
+            saveState();
+            syncPassingCategoryOptions();
+        }
+
+        function syncPassingCategoryOptions() {
+            const semSelect = document.getElementById('pass-target-semester');
+            const subSelect = document.getElementById('pass-target-subject');
+            const itemSelect = document.getElementById('pass-target-item');
+            if (!semSelect || !subSelect || !itemSelect) return;
+
+            // Semester dropdown
+            semSelect.innerHTML = appState.semesters.map(sem =>
+                `<option value="${sem.id}">${escapeHtml(sem.name)}</option>`
+            ).join('');
+            let selectedSem = appState.semesters.find(s => s.id === appState.passing.targetSemesterId) || appState.semesters[0] || null;
+            appState.passing.targetSemesterId = selectedSem ? selectedSem.id : '';
+            if (selectedSem) semSelect.value = selectedSem.id;
+
+            // Subject dropdown
+            const subs = selectedSem ? selectedSem.subjects : [];
+            const selectedSub = subs.find(s => s.id === appState.passing.targetSubjectId) || subs[0] || null;
+            appState.passing.targetSubjectId = selectedSub ? selectedSub.id : '';
+            subSelect.innerHTML = subs.length
+                ? subs.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
+                : `<option value="">No subjects yet</option>`;
+            if (selectedSub) subSelect.value = selectedSub.id;
+
+            // Highlight active Category button (Activity, Quiz, Exam)
+            const activeCat = appState.passing.targetCategory || 'activities';
+            document.querySelectorAll('.pass-cat-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-pass-cat') === activeCat;
+                btn.classList.toggle('border-brand-500', isSelected);
+                btn.classList.toggle('bg-brand-600', isSelected);
+                btn.classList.toggle('text-white', isSelected);
+                btn.classList.toggle('shadow-xs', isSelected);
+
+                btn.classList.toggle('border-slate-200', !isSelected);
+                btn.classList.toggle('dark:border-slate-700', !isSelected);
+                btn.classList.toggle('bg-slate-50', !isSelected);
+                btn.classList.toggle('dark:bg-[#1e2538]', !isSelected);
+                btn.classList.toggle('text-slate-600', !isSelected);
+                btn.classList.toggle('dark:text-slate-300', !isSelected);
+            });
+
+            // Item dropdown based on Semester + Subject + Category
+            const catSingular = activeCat === 'activities' ? 'Activity' : (activeCat === 'quizzes' ? 'Quiz' : 'Exam');
+            if (!selectedSub) {
+                itemSelect.innerHTML = `<option value="">Add a subject first</option>`;
+                appState.passing.targetItemId = '';
+            } else {
+                const items = selectedSub[activeCat] || [];
+                if (items.length === 0) {
+                    itemSelect.innerHTML = `<option value="__new__">+ New ${catSingular} 1</option>`;
+                    appState.passing.targetItemId = '__new__';
+                } else {
+                    const optionsHtml = items.map((it, idx) =>
+                        `<option value="${it.id}">#${idx + 1} — ${escapeHtml(it.name)} (${it.score}/${it.total})</option>`
+                    ).join('');
+                    const createNewOption = `<option value="__new__">+ Add as New ${catSingular} ${items.length + 1}</option>`;
+                    itemSelect.innerHTML = optionsHtml + createNewOption;
+
+                    const exists = items.some(it => it.id === appState.passing.targetItemId) || appState.passing.targetItemId === '__new__';
+                    if (!exists) appState.passing.targetItemId = items[0].id;
+                    itemSelect.value = appState.passing.targetItemId;
+                }
+            }
+
+            refreshCustomSelect('pass-target-semester');
+            refreshCustomSelect('pass-target-subject');
+            refreshCustomSelect('pass-target-item');
+        }
+
+        function savePassingScoreToGrade() {
+            const sem = appState.semesters.find(s => s.id === appState.passing.targetSemesterId);
+            const sub = sem ? sem.subjects.find(s => s.id === appState.passing.targetSubjectId) : null;
+            if (!sem || !sub) {
+                showToast('Add a subject in the Grade Calculator first');
+                return;
+            }
+            const category = appState.passing.targetCategory || 'activities';
+            const selectedItemId = appState.passing.targetItemId;
+
+            const score = parseFloat(document.getElementById('pass-score').value) || 0;
+            const total = parseFloat(document.getElementById('pass-total').value) || 0;
+            const catSingular = category === 'activities' ? 'Activity' : (category === 'quizzes' ? 'Quiz' : 'Exam');
+
+            let savedName = '';
+            if (selectedItemId === '__new__' || !selectedItemId) {
+                const count = sub[category].length + 1;
+                const newId = `${category}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
+                savedName = `${catSingular} ${count}`;
+                sub[category].push({ id: newId, name: savedName, score: score, total: total });
+                appState.passing.targetItemId = newId;
+            } else {
+                const targetItem = sub[category].find(it => it.id === selectedItemId);
+                if (targetItem) {
+                    targetItem.score = score;
+                    targetItem.total = total;
+                    savedName = targetItem.name;
+                }
+            }
+
+            saveState();
+            renderSemesters();
+            showToast(`Saved ${score}/${total} to ${sem.name} • ${sub.name} • ${savedName}`);
+        }
+
+        function calculatePassing() {
+            const scoreInput = document.getElementById('pass-score');
+            const totalInput = document.getElementById('pass-total');
+            const customInput = document.getElementById('pass-custom-pct');
+
+            const score = parseFloat(scoreInput.value) || 0;
+            const total = parseFloat(totalInput.value) || 0;
+            const customPct = parseFloat(customInput.value) || 0;
+
+            appState.passing.score = score;
+            appState.passing.total = total;
+            appState.passing.customPct = customPct;
+            saveState();
+
+            const currentPct = total > 0 ? (score / total) * 100 : 0;
+            const clampedBar = Math.min(100, Math.max(0, currentPct));
+
+            document.getElementById('pass-current-pct').textContent = `${currentPct.toFixed(2)}%`;
+            document.getElementById('pass-fraction-display').textContent = `(${score} / ${total})`;
+            document.getElementById('pass-progress-bar').style.width = `${clampedBar}%`;
+
+            const thresholds = [
+                { label: '60% Passing Mark', pct: 60, isCustom: false },
+                { label: '70% Passing Mark', pct: 70, isCustom: false },
+                { label: '80% Passing Mark', pct: 80, isCustom: false },
+                { label: `Custom (${customPct}%) Target`, pct: customPct, isCustom: true }
+            ];
+
+            const container = document.getElementById('passing-cards-container');
+            container.innerHTML = thresholds.map(item => {
+                const requiredExact = (item.pct / 100) * total;
+                const requiredCeil = Math.ceil(requiredExact - 1e-9);
+                const isZeroState = total <= 0 || (score === 0 && requiredExact === 0);
+                const passed = !isZeroState && score >= requiredExact - 1e-9;
+                const diff = score - requiredExact;
+
+                let statusBadge;
+                if (isZeroState) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-brand-500/20 text-slate-500 dark:text-brand-300"><i class="fa-solid fa-minus"></i> N/A</span>`;
+                } else if (passed) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-circle-check"></i> PASSED</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300"><i class="fa-solid fa-circle-xmark"></i> FAILED</span>`;
+                }
+
+                const cardBorder = item.isCustom
+                    ? 'border-brand-300 dark:border-brand-500/60 bg-brand-50/30 dark:bg-brand-500/10'
+                    : 'border-slate-200/80 dark:border-slate-700/60 bg-white dark:bg-[#141a2b]';
+
+                const diffText = passed
+                    ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">+${Math.abs(diff).toFixed(2)} pts above passing</span>`
+                    : `<span class="text-rose-600 dark:text-rose-400 font-semibold">Short by ${Math.abs(diff).toFixed(2)} pts</span>`;
+
+                return `
+                    <div class="rounded-2xl border ${cardBorder} dark:backdrop-blur-md p-5 compact-pad shadow-xs flex flex-col justify-between transition hover:shadow-md">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider ${item.isCustom ? 'text-brand-700 dark:text-slate-300' : 'text-slate-500 dark:text-slate-400'}">${item.label}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="my-1">
+                            <div class="text-xs text-slate-500 dark:text-slate-400">Required Passing Score</div>
+                            <div class="flex items-baseline gap-2 mt-0.5">
+                                <span class="text-2xl font-extrabold text-slate-800 dark:text-slate-200">${requiredExact % 1 === 0 ? requiredExact : requiredExact.toFixed(2)}</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">/ ${total} items</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400">Whole score needed: <strong class="text-slate-700 dark:text-slate-200">${requiredCeil}</strong></span>
+                            ${!isZeroState ? diffText : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 2. GRADE CALCULATOR (SEMESTERS, ACTIVITIES, QUIZZES, EXAMS)
+        // =========================================================================
+        function addSemester() {
+            const nextNum = appState.semesters.length + 1;
+            const newSem = createDefaultSemester(nextNum);
+            appState.semesters.push(newSem);
+            appState.open[newSem.id] = true;
+            saveState();
+            renderSemesters();
+            showToast(`Added Semester ${nextNum}`);
+        }
+
+        function removeSemester(semId) {
+            if (appState.semesters.length <= 1) {
+                showToast('At least 1 semester is required');
+                return;
+            }
+            appState.semesters = appState.semesters.filter(s => s.id !== semId);
+            saveState();
+            renderSemesters();
+            showToast('Semester removed');
+        }
+
+        function updateSemesterName(semId, newName) {
+            const sem = appState.semesters.find(s => s.id === semId);
+            if (sem) {
+                sem.name = newName.trim() || 'Untitled Semester';
+                saveState();
+                syncPassingCategoryOptions();
+            }
+        }
+
+        function addSubject(semId) {
+            const sem = appState.semesters.find(s => s.id === semId);
+            if (!sem) return;
+            sem.subjects.forEach(s => { appState.open[s.id] = isSubjectOpen(sem, s); });
+            const sub = createDefaultSubject(sem.subjects.length + 1);
+            sem.subjects.push(sub);
+            appState.open[sem.id] = true;
+            appState.open[sub.id] = true;
+            saveState();
+            renderSemesters();
+            showToast(`Added ${sub.name} to ${sem.name}`);
+        }
+
+        function removeSubject(subId) {
+            const found = findSubject(subId);
+            if (!found) return;
+            found.sem.subjects = found.sem.subjects.filter(s => s.id !== subId);
+            saveState();
+            renderSemesters();
+            showToast('Subject removed');
+        }
+
+        function updateSubjectName(subId, newName) {
+            const found = findSubject(subId);
+            if (found) {
+                found.sub.name = newName.trim() || 'Untitled Subject';
+                saveState();
+                syncPassingCategoryOptions();
+            }
+        }
+
+        function focusNameInput(inputId) {
+            const el = document.getElementById(inputId);
+            if (el) { el.focus(); el.select(); }
+        }
+
+        const BASE_CATS = ['activities', 'quizzes', 'exams'];
+
+        // Items of a built-in category or of a custom one (by id)
+        function catItems(sub, key) {
+            if (BASE_CATS.includes(key)) return sub[key];
+            const c = (sub.customCategories || []).find(c => c.id === key);
+            return c ? c.items : null;
+        }
+
+        // Custom category name -> button label, or null while it is still unnamed (N/A)
+        function customCatName(cat) {
+            const n = (cat.name || '').trim();
+            return (n === '' || n.toUpperCase() === 'N/A') ? null : n;
+        }
+
+        function updateSubjectWeight(subId, category, val) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const w = parseFloat(val) || 0;
+            if (BASE_CATS.includes(category)) {
+                found.sub.weights[category] = w;
+            } else {
+                const c = found.sub.customCategories.find(c => c.id === category);
+                if (c) c.weight = w;
+            }
+            saveState();
+            updateSemesterCalculationsOnly();
+        }
+
+        function addCustomCategory(subId) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const cat = { id: uid('cat'), name: 'N/A', weight: 0, items: [] };
+            found.sub.customCategories.push(cat);
+            appState.open[subId] = true;
+            saveState();
+            renderSemesters();
+            const input = document.getElementById(`cat-name-${cat.id}`);
+            if (input) { input.focus(); input.select(); }
+        }
+
+        // Semester-level "Add Category": one subject adds directly, several subjects ask which one
+        function addCategoryFromSemester(semId) {
+            const sem = appState.semesters.find(s => s.id === semId);
+            if (!sem || sem.subjects.length === 0) { showToast('Add a subject first'); return; }
+            if (sem.subjects.length === 1) { addCustomCategory(sem.subjects[0].id); return; }
+            const menu = document.getElementById(`addcat-menu-${semId}`);
+            if (!menu) return;
+            const wasHidden = menu.classList.contains('hidden');
+            closeCatMenus();
+            if (wasHidden) menu.classList.remove('hidden');
+        }
+
+        function pickCategorySubject(subId) {
+            closeCatMenus();
+            addCustomCategory(subId);
+        }
+
+        function closeCatMenus() {
+            document.querySelectorAll('.cat-menu').forEach(m => m.classList.add('hidden'));
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('[id^="addcat-btn-"], .cat-menu')) closeCatMenus();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeCatMenus();
+        });
+
+        function removeCustomCategory(subId, catId) {
+            const found = findSubject(subId);
+            if (!found) return;
+            found.sub.customCategories = found.sub.customCategories.filter(c => c.id !== catId);
+            saveState();
+            renderSemesters();
+            showToast('Category removed');
+        }
+
+        function renameCustomCategory(subId, catId, value) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const cat = found.sub.customCategories.find(c => c.id === catId);
+            if (!cat) return;
+            cat.name = value;
+            saveState();
+            // Update the add button live (label + enabled state) without re-rendering
+            const btn = document.getElementById(`cat-add-${catId}`);
+            const label = customCatName(cat);
+            if (btn) {
+                btn.disabled = !label;
+                btn.innerHTML = `<i class="fa-solid fa-plus"></i> ${label ? 'Add ' + escapeHtml(label) : 'N/A'}`;
+                btn.title = label ? '' : 'Give this category a name first';
+            }
+        }
+
+        function addAssessmentItem(subId, category) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const sub = found.sub;
+            const items = catItems(sub, category);
+            if (!items) return;
+            let baseName;
+            if (BASE_CATS.includes(category)) {
+                baseName = { activities: 'Activity', quizzes: 'Quiz', exams: 'Exam' }[category];
+            } else {
+                baseName = customCatName(sub.customCategories.find(c => c.id === category));
+                if (!baseName) { showToast('Name this category first'); return; }
+            }
+            items.push({
+                id: `${category}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+                name: `${baseName} ${items.length + 1}`,
+                score: 0,
+                total: 0
+            });
+            saveState();
+            renderSemesters();
+        }
+
+        function removeAssessmentItem(subId, category, itemId) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const items = catItems(found.sub, category);
+            if (!items) return;
+            const idx = items.findIndex(item => item.id === itemId);
+            if (idx > -1) items.splice(idx, 1);
+            saveState();
+            renderSemesters();
+        }
+
+        function updateAssessmentItem(subId, category, itemId, field, value) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const items = catItems(found.sub, category);
+            const item = items && items.find(i => i.id === itemId);
+            if (!item) return;
+            if (field === 'name') {
+                item.name = value;
+            } else {
+                item[field] = parseFloat(value) || 0;
+            }
+            saveState();
+            updateSemesterCalculationsOnly();
+        }
+
+        function computeCategoryStats(items) {
+            let earned = 0;
+            let max = 0;
+            items.forEach(it => {
+                if (it.total > 0) {
+                    earned += it.score;
+                    max += it.total;
+                }
+            });
+            const pct = max > 0 ? (earned / max) * 100 : 0;
+            return { earned, max, pct };
+        }
+
+        function computeSubjectGrade(sub) {
+            const actStats = computeCategoryStats(sub.activities);
+            const quizStats = computeCategoryStats(sub.quizzes);
+            const examStats = computeCategoryStats(sub.exams);
+
+            const wAct = sub.weights.activities || 0;
+            const wQuiz = sub.weights.quizzes || 0;
+            const wExam = sub.weights.exams || 0;
+
+            let finalGrade =
+                (actStats.pct * (wAct / 100)) +
+                (quizStats.pct * (wQuiz / 100)) +
+                (examStats.pct * (wExam / 100));
+            let totalWeight = wAct + wQuiz + wExam;
+            let hasData = actStats.max > 0 || quizStats.max > 0 || examStats.max > 0;
+
+            // User-made categories (e.g. Recitation)
+            const customStats = (sub.customCategories || []).map(cat => {
+                const stats = computeCategoryStats(cat.items || []);
+                const w = cat.weight || 0;
+                finalGrade += stats.pct * (w / 100);
+                totalWeight += w;
+                if (stats.max > 0) hasData = true;
+                return { cat, stats };
+            });
+
+            return { actStats, quizStats, examStats, customStats, totalWeight, hasData, finalGrade };
+        }
+
+        // Semester grade = average of its subjects that already have scores
+        function computeSemesterGrade(sem) {
+            const results = sem.subjects.map(computeSubjectGrade);
+            const graded = results.filter(r => r.hasData);
+            const finalGrade = graded.length > 0
+                ? graded.reduce((sum, r) => sum + r.finalGrade, 0) / graded.length
+                : 0;
+            return { finalGrade, gradedCount: graded.length, totalCount: sem.subjects.length };
+        }
+
+        function updateSemesterCalculationsOnly() {
+            let sumGrades = 0;
+            appState.semesters.forEach(sem => {
+                const semRes = computeSemesterGrade(sem);
+                sumGrades += semRes.finalGrade;
+
+                const gradeEl = document.getElementById(`sem-final-${sem.id}`);
+                if (gradeEl) gradeEl.textContent = `${semRes.finalGrade.toFixed(2)}%`;
+
+                const countEl = document.getElementById(`sem-count-${sem.id}`);
+                if (countEl) countEl.textContent = `${semRes.gradedCount} of ${semRes.totalCount} subject${semRes.totalCount === 1 ? '' : 's'} graded`;
+
+                sem.subjects.forEach(sub => {
+                    const res = computeSubjectGrade(sub);
+
+                    const subGradeEl = document.getElementById(`sub-final-${sub.id}`);
+                    if (subGradeEl) subGradeEl.textContent = `${res.finalGrade.toFixed(2)}%`;
+
+                    const actPctEl = document.getElementById(`sub-act-pct-${sub.id}`);
+                    if (actPctEl) actPctEl.textContent = `${res.actStats.pct.toFixed(1)}% (${res.actStats.earned}/${res.actStats.max})`;
+
+                    const quizPctEl = document.getElementById(`sub-quiz-pct-${sub.id}`);
+                    if (quizPctEl) quizPctEl.textContent = `${res.quizStats.pct.toFixed(1)}% (${res.quizStats.earned}/${res.quizStats.max})`;
+
+                    const examPctEl = document.getElementById(`sub-exam-pct-${sub.id}`);
+                    if (examPctEl) examPctEl.textContent = `${res.examStats.pct.toFixed(1)}% (${res.examStats.earned}/${res.examStats.max})`;
+
+                    res.customStats.forEach(({ cat, stats }) => {
+                        const el = document.getElementById(`sub-cpct-${cat.id}`);
+                        if (el) el.textContent = `${stats.pct.toFixed(1)}% (${stats.earned}/${stats.max})`;
+                    });
+
+                    const weightWarnEl = document.getElementById(`sub-weight-warn-${sub.id}`);
+                    if (weightWarnEl) {
+                        if (Math.abs(res.totalWeight - 100) > 0.01) {
+                            weightWarnEl.classList.remove('hidden');
+                            weightWarnEl.textContent = `Total weight is ${res.totalWeight}% (should be 100%)`;
+                        } else {
+                            weightWarnEl.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+
+            const count = appState.semesters.length;
+            const cumAvg = count > 0 ? sumGrades / count : 0;
+            document.getElementById('total-semesters-count').textContent = count;
+            document.getElementById('cumulative-semester-grade').textContent = `${cumAvg.toFixed(2)}%`;
+            syncPassingCategoryOptions();
+        }
+
+        function renderCategoryColumn(subId, category, title, iconClass, badgeColor, items, weightVal, customCat = null) {
+            const rowsHtml = items.length === 0
+                ? `<div class="text-center py-6 text-xs text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-[#1e2538]/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-700/60">No items yet. Click Add below.</div>`
+                : items.map(item => `
+                    <div class="group flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-[#1e2538]/70 hover:bg-white dark:hover:bg-brand-500/10 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/60 transition">
+                        <div class="flex-1 min-w-[7rem]">
+                            <div class="flex items-center gap-1">
+                                <input type="text" value="${escapeHtml(item.name)}"
+                                    oninput="updateAssessmentItem('${subId}', '${category}', '${item.id}', 'name', this.value)"
+                                    class="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:bg-white dark:focus:bg-[#1e2538] focus:px-1.5 focus:py-0.5 rounded border border-transparent focus:border-brand-400 outline-none truncate"
+                                    title="Click to edit name">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <input type="number" value="${item.score}" min="0" step="any"
+                                oninput="updateAssessmentItem('${subId}', '${category}', '${item.id}', 'score', this.value)"
+                                class="w-16 px-2 py-1.5 text-center text-xs font-bold bg-white dark:bg-[#1e2538] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg focus:border-brand-500 outline-none"
+                                title="Score">
+                            <span class="text-slate-500 dark:text-slate-400 text-xs font-bold">/</span>
+                            <input type="number" value="${item.total}" min="0" step="any"
+                                oninput="updateAssessmentItem('${subId}', '${category}', '${item.id}', 'total', this.value)"
+                                class="w-16 px-2 py-1.5 text-center text-xs font-bold bg-white dark:bg-[#1e2538] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg focus:border-brand-500 outline-none"
+                                title="Total Items">
+                            <button onclick="removeAssessmentItem('${subId}', '${category}', '${item.id}')"
+                                class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Remove">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+            const customLabel = customCat ? customCatName(customCat) : null;
+            const addBtnLabel = customCat
+                ? (customLabel ? 'Add ' + escapeHtml(customLabel) : 'N/A')
+                : (category === 'activities' ? 'Add Activity' : (category === 'quizzes' ? 'Add Quiz' : 'Add Exam'));
+            const pctId = customCat
+                ? `sub-cpct-${customCat.id}`
+                : (category === 'activities' ? `sub-act-pct-${subId}` : (category === 'quizzes' ? `sub-quiz-pct-${subId}` : `sub-exam-pct-${subId}`));
+            const titleHtml = customCat
+                ? `<input type="text" id="cat-name-${customCat.id}" value="${escapeHtml(customCat.name)}" placeholder="Category name" maxlength="30"
+                        onfocus="this.select()" oninput="renameCustomCategory('${subId}', '${customCat.id}', this.value)"
+                        class="min-w-0 w-full font-bold text-sm text-slate-800 dark:text-slate-200 bg-transparent hover:bg-slate-50 dark:hover:bg-brand-500/10 px-1.5 py-0.5 -ml-1 rounded-lg border border-transparent focus:border-brand-400 outline-none transition" title="Click to rename this category">`
+                : `<h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm">${title}</h4>`;
+
+            return `
+                <div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-3 sm:p-4 compact-pad flex flex-col justify-between space-y-4">
+                    <div>
+                        <!-- Category Header + Weight -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/50">
+                            <div class="flex items-center gap-2 ${customCat ? 'flex-1 min-w-[8rem]' : ''}">
+                                <span class="w-7 h-7 rounded-lg ${badgeColor} flex items-center justify-center text-xs">
+                                    <i class="${iconClass}"></i>
+                                </span>
+                                ${titleHtml}
+                            </div>
+                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#1e2538] px-2 py-1 rounded-lg border border-transparent dark:border-slate-700/60">
+                                <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Weight</span>
+                                <input type="number" value="${weightVal}" min="0" max="100" step="any"
+                                    oninput="updateSubjectWeight('${subId}', '${category}', this.value)"
+                                    class="w-12 text-right bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-xs font-bold text-slate-800 dark:text-slate-200 focus:border-brand-500 outline-none">
+                                <span class="text-xs font-bold text-slate-500 dark:text-brand-300">%</span>
+                                ${customCat ? `<button type="button" onclick="removeCustomCategory('${subId}', '${customCat.id}')" class="ml-1 p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete this category" aria-label="Delete category"><i class="fa-solid fa-xmark text-xs"></i></button>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Sub-score display -->
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 py-2">
+                            <span>Category Standing:</span>
+                            <span id="${pctId}" class="font-bold text-slate-700 dark:text-slate-200">0.0%</span>
+                        </div>
+
+                        <!-- Items List -->
+                        <div class="space-y-2 mt-1">
+                            ${rowsHtml}
+                        </div>
+                    </div>
+
+                    <button ${customCat ? `id="cat-add-${customCat.id}"` : ''} ${customCat && !customLabel ? 'disabled title="Give this category a name first"' : ''} onclick="addAssessmentItem('${subId}', '${category}')"
+                        class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> ${addBtnLabel}
+                    </button>
+                </div>
+            `;
+        }
+
+        // ---- Accordion open/closed state ----
+        function isSemesterOpen(sem) {
+            return appState.open[sem.id] ?? true;
+        }
+
+        function isSubjectOpen(sem, sub) {
+            return appState.open[sub.id] ?? (sem.subjects.length === 1);
+        }
+
+        function isOpenById(id) {
+            const sem = appState.semesters.find(s => s.id === id);
+            if (sem) return isSemesterOpen(sem);
+            const found = findSubject(id);
+            return found ? isSubjectOpen(found.sem, found.sub) : false;
+        }
+
+        function toggleSection(id) {
+            appState.open[id] = !isOpenById(id);
+            saveState();
+            renderSemesters();
+        }
+
+        function headerClick(e, id) {
+            if (e.target.closest('input, button:not([data-toggle])')) return;
+            toggleSection(id);
+        }
+
+        function setAllSections(open) {
+            appState.semesters.forEach(sem => {
+                appState.open[sem.id] = open;
+                sem.subjects.forEach(s => { appState.open[s.id] = open; });
+            });
+            saveState();
+            renderSemesters();
+        }
+
+        function renderSubjectCard(sem, sub, sIdx) {
+            const open = isSubjectOpen(sem, sub);
+            return `
+                <div class="bg-slate-50/80 dark:bg-[#10162a] rounded-2xl border border-slate-200/80 dark:border-slate-700/50 p-3 sm:p-4 compact-pad space-y-4">
+                    <!-- Subject Header (tap to expand / collapse) -->
+                    <div onclick="headerClick(event, '${sub.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <button type="button" data-toggle class="p-2.5 rounded-lg text-slate-500 dark:text-brand-300 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" aria-expanded="${open}" aria-label="Toggle subject"><i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 ${open ? '' : '-rotate-90'}"></i></button>
+                            <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center shrink-0 text-sm">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1">
+                                    <input type="text" id="sub-name-${sub.id}" value="${escapeHtml(sub.name)}"
+                                        oninput="updateSubjectName('${sub.id}', this.value)"
+                                        class="font-bold text-base text-slate-800 dark:text-slate-200 bg-transparent hover:bg-white dark:hover:bg-brand-500/10 focus:bg-white dark:focus:bg-[#1e2538] px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-brand-400 outline-none w-full max-w-xs transition"
+                                        title="Click to edit subject name">
+                                    <button type="button" onclick="focusNameInput('sub-name-${sub.id}')" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" title="Rename subject" aria-label="Rename subject"><i class="fa-solid fa-pen text-xs"></i></button>
+                                </div>
+                                <p id="sub-weight-warn-${sub.id}" class="hidden text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pl-10 sm:pl-0">
+                            <div class="text-left sm:text-right">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subject Grade</div>
+                                <div id="sub-final-${sub.id}" class="text-xl font-extrabold text-brand-600 dark:text-brand-300">0.00%</div>
+                            </div>
+                            <button onclick="removeSubject('${sub.id}')" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete Subject" aria-label="Delete subject">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${open ? `
+                    <!-- Activities, Quizzes, Exams -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        ${renderCategoryColumn(sub.id, 'activities', 'Activities', 'fa-solid fa-file-pen', 'bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300', sub.activities, sub.weights.activities)}
+                        ${renderCategoryColumn(sub.id, 'quizzes', 'Quizzes', 'fa-solid fa-bolt', 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300', sub.quizzes, sub.weights.quizzes)}
+                        ${renderCategoryColumn(sub.id, 'exams', 'Exams', 'fa-solid fa-graduation-cap', 'bg-brand-100 dark:bg-brand-600/30 text-brand-700 dark:text-brand-200', sub.exams, sub.weights.exams)}
+                        ${(sub.customCategories || []).map(cat => renderCategoryColumn(sub.id, cat.id, cat.name, 'fa-solid fa-layer-group', 'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300', cat.items, cat.weight, cat)).join('')}
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderSemesters() {
+            const container = document.getElementById('semesters-container');
+            container.innerHTML = appState.semesters.map((sem, idx) => {
+                const open = isSemesterOpen(sem);
+                const subjectsHtml = sem.subjects.length === 0
+                    ? `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-[#1e2538]/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/60">No subjects yet. Add one below.</div>`
+                    : sem.subjects.map((sub, sIdx) => renderSubjectCard(sem, sub, sIdx)).join('');
+                return `
+                    <div class="bg-slate-100/70 dark:bg-[#0f1424] dark:backdrop-blur-md rounded-3xl border border-slate-200/90 dark:border-slate-700/60 p-3 sm:p-6 compact-pad space-y-5 shadow-xs">
+                        <!-- Semester Header (tap to expand / collapse) -->
+                        <div onclick="headerClick(event, '${sem.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#141a2b] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 cursor-pointer">
+                            <div class="flex items-center gap-2 flex-1 min-w-0">
+                                <button type="button" data-toggle class="p-2.5 rounded-lg text-slate-500 dark:text-brand-300 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" aria-expanded="${open}" aria-label="Toggle semester"><i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 ${open ? '' : '-rotate-90'}"></i></button>
+                                <div class="w-10 h-10 rounded-xl grad-bg text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-xs">
+                                    S${idx + 1}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-1">
+                                        <input type="text" id="sem-name-${sem.id}" value="${escapeHtml(sem.name)}"
+                                            oninput="updateSemesterName('${sem.id}', this.value)"
+                                            class="font-extrabold text-lg text-slate-800 dark:text-slate-200 bg-transparent hover:bg-slate-50 dark:hover:bg-brand-500/10 focus:bg-slate-50 dark:focus:bg-[#1e2538] px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-brand-400 outline-none w-full max-w-xs transition"
+                                            title="Click to edit semester name">
+                                        <button type="button" onclick="focusNameInput('sem-name-${sem.id}')" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" title="Rename semester" aria-label="Rename semester"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    </div>
+                                    <p id="sem-count-${sem.id}" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-700/50">
+                                <div class="text-left sm:text-right">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semester Grade</div>
+                                    <div id="sem-final-${sem.id}" class="text-2xl sm:text-3xl font-extrabold text-brand-600 dark:text-brand-300">0.00%</div>
+                                </div>
+                                ${appState.semesters.length > 1 ? `
+                                    <button onclick="removeSemester('${sem.id}')" class="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete Semester" aria-label="Delete semester">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        ${open ? `
+                        <!-- Subjects -->
+                        <div class="space-y-4">
+                            ${subjectsHtml}
+                        </div>
+
+                        <!-- Add Subject + Add Category, side by side -->
+                        <div class="grid grid-cols-2 gap-2 sm:gap-3">
+                            <button onclick="addSubject('${sem.id}')"
+                                class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Add Subject
+                            </button>
+                            <div class="relative">
+                                <button id="addcat-btn-${sem.id}" onclick="addCategoryFromSemester('${sem.id}')" ${sem.subjects.length === 0 ? 'disabled title="Add a subject first"' : ''}
+                                    class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i> Add Category
+                                </button>
+                                <div id="addcat-menu-${sem.id}" class="cat-menu hidden absolute bottom-full right-0 mb-2 z-30 w-64 max-w-[85vw] max-h-60 overflow-auto p-1.5 rounded-xl bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 shadow-xl shadow-black/20">
+                                    <p class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Add category to</p>
+                                    ${sem.subjects.map(sub => `<button type="button" onclick="pickCategorySubject('${sub.id}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-500/15 transition cursor-pointer truncate">${escapeHtml(sub.name)}</button>`).join('')}
+                                </div>
+                            </div>
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateSemesterCalculationsOnly();
+        }
+
+        // =========================================================================
+        // 3. GWA CALCULATOR LOGIC
+        // =========================================================================
+        function addGwaSubject() {
+            const count = appState.gwa.subjects.length + 1;
+            appState.gwa.subjects.push({
+                id: 'sub-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+                name: `Subject ${count}`,
+                units: 3,
+                grade: ''
+            });
+            saveState();
+            renderGwaSubjects();
+            showToast(`Added Subject ${count}`);
+        }
+
+        function removeGwaSubject(subId) {
+            if (appState.gwa.subjects.length <= 1) {
+                showToast('At least 1 subject is required');
+                return;
+            }
+            appState.gwa.subjects = appState.gwa.subjects.filter(s => s.id !== subId);
+            saveState();
+            renderGwaSubjects();
+        }
+
+        function updateGwaSubject(subId, field, value) {
+            const sub = appState.gwa.subjects.find(s => s.id === subId);
+            if (!sub) return;
+            if (field === 'name') {
+                sub.name = value;
+            } else if (field === 'units') {
+                sub.units = value === '' ? '' : parseFloat(value);
+            } else if (field === 'grade') {
+                sub.grade = value === '' ? '' : parseFloat(value);
+            }
+            saveState();
+            calculateGwa();
+        }
+
+        function renderGwaSubjects() {
+            const container = document.getElementById('gwa-subjects-container');
+            const useUnits = document.getElementById('gwa-use-units').checked;
+            document.getElementById('gwa-subject-count').textContent = appState.gwa.subjects.length;
+
+            container.innerHTML = appState.gwa.subjects.map((sub, index) => `
+                <div class="p-4 sm:px-5 sm:py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center hover:bg-slate-50/80 dark:hover:bg-brand-500/10 transition">
+                    <!-- Subject Name -->
+                    <div class="sm:col-span-6 flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-md bg-slate-100 dark:bg-brand-500/20 text-slate-500 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${index + 1}</span>
+                        <input type="text" value="${escapeHtml(sub.name)}"
+                            oninput="updateGwaSubject('${sub.id}', 'name', this.value)"
+                            placeholder="Enter subject name"
+                            class="w-full text-sm font-semibold text-slate-800 dark:text-slate-200 bg-transparent hover:bg-white dark:hover:bg-[#252d45] focus:bg-white dark:focus:bg-[#1e2538] px-2.5 py-1.5 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-500 focus:border-brand-500 outline-none transition">
+                    </div>
+
+                    <!-- Units & Grade Inputs (Responsive Row on Mobile) -->
+                    <div class="sm:col-span-5 grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
+                        <div class="sm:col-span-2 unit-col ${useUnits ? '' : 'opacity-40 pointer-events-none'}">
+                            <label class="block sm:hidden text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Units</label>
+                            <input type="number" value="${sub.units}" min="0" step="any" placeholder="3"
+                                oninput="updateGwaSubject('${sub.id}', 'units', this.value)"
+                                class="w-full px-3 py-2 text-center text-sm font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 outline-none">
+                        </div>
+
+                        <div class="${useUnits ? 'sm:col-span-3' : 'col-span-2 sm:col-span-5'}">
+                            <label class="block sm:hidden text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Final Grade</label>
+                            <input type="number" value="${sub.grade}" min="0" step="any" placeholder="e.g. 1.50 or 90"
+                                oninput="updateGwaSubject('${sub.id}', 'grade', this.value)"
+                                class="w-full px-3 py-2 text-center text-sm font-extrabold text-brand-700 dark:text-slate-300 bg-brand-50/40 dark:bg-brand-500/10 border border-brand-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Delete Button -->
+                    <div class="sm:col-span-1 flex justify-end">
+                        <button onclick="removeGwaSubject('${sub.id}')"
+                            class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Remove Subject">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            calculateGwa();
+        }
+
+        function calculateGwa() {
+            const useUnits = document.getElementById('gwa-use-units').checked;
+            appState.gwa.useUnits = useUnits;
+            saveState();
+
+            // Toggle visibility/opacity of unit columns
+            document.querySelectorAll('.unit-col').forEach(el => {
+                if (useUnits) {
+                    el.classList.remove('opacity-40', 'pointer-events-none');
+                } else {
+                    el.classList.add('opacity-40', 'pointer-events-none');
+                }
+            });
+
+            let totalWeighted = 0;
+            let totalUnits = 0;
+            let validCount = 0;
+            let simpleSum = 0;
+
+            appState.gwa.subjects.forEach(sub => {
+                const g = parseFloat(sub.grade);
+                const u = parseFloat(sub.units);
+                if (!isNaN(g) && g > 0) {
+                    validCount++;
+                    simpleSum += g;
+                    const effectiveUnit = (!isNaN(u) && u > 0) ? u : 1;
+                    totalWeighted += g * effectiveUnit;
+                    totalUnits += effectiveUnit;
+                }
+            });
+
+            let gwa = 0;
+            if (validCount > 0) {
+                gwa = useUnits ? (totalWeighted / totalUnits) : (simpleSum / validCount);
+            }
+
+            document.getElementById('gwa-result-value').textContent = validCount > 0 ? gwa.toFixed(2) : '0.00';
+
+            document.getElementById('gwa-counted-subjects').textContent = validCount;
+            document.getElementById('gwa-total-units').textContent = totalUnits;
+            document.getElementById('gwa-mode-label').textContent = useUnits ? 'Unit-Weighted' : 'Simple Average';
+
+            const badge = document.getElementById('gwa-standing-badge');
+            if (validCount === 0) {
+                badge.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> <span>Enter grades to compute GWA</span>`;
+            } else if (gwa <= 5.0) {
+                // 1.00 - 5.00 Philippine College Scale
+                let remark = 'Passing Standing';
+                if (gwa <= 1.25) remark = "President's Lister / Summa Standing";
+                else if (gwa <= 1.75) remark = "Dean's Lister / Academic Distinction";
+                else if (gwa <= 3.00) remark = 'Good Academic Standing';
+                else remark = 'Needs Improvement';
+                badge.innerHTML = `<i class="fa-solid fa-award"></i> <span>${remark}</span>`;
+            } else {
+                // 0 - 100 Percentage Scale
+                let remark = 'Passing Average';
+                if (gwa >= 95) remark = 'With Highest Honors Standing';
+                else if (gwa >= 90) remark = 'With High Honors Standing';
+                else if (gwa >= 85) remark = 'With Honors / Very Good';
+                else if (gwa < 75) remark = 'Below 75% Passing';
+                badge.innerHTML = `<i class="fa-solid fa-award"></i> <span>${remark}</span>`;
+            }
+        }
+
+        // =========================================================================
+        // 4. ACADEMIC YEAR FOLDERS
+        // =========================================================================
+        const clone = obj => JSON.parse(JSON.stringify(obj));
+
+        function nextYearName(name) {
+            const m = String(name).match(/(\d{4})(\D+)(\d{4})/);
+            if (m) return String(name).replace(m[0], `${+m[1] + 1}${m[2]}${+m[3] + 1}`);
+            const n = String(name).match(/(\d+)\s*$/);
+            if (n) return String(name).replace(/(\d+)\s*$/, String(+n[1] + 1));
+            return `${name} (next)`;
+        }
+
+        function gwaOf(subjects, useUnits) {
+            let tw = 0, tu = 0, n = 0, sum = 0;
+            subjects.forEach(s => {
+                const g = parseFloat(s.grade), u = parseFloat(s.units);
+                if (!isNaN(g) && g > 0) {
+                    n++; sum += g;
+                    const eu = (!isNaN(u) && u > 0) ? u : 1;
+                    tw += g * eu; tu += eu;
+                }
+            });
+            if (n === 0) return null;
+            return useUnits ? tw / tu : sum / n;
+        }
+
+        function summarizeYear(semesters, gwa) {
+            const grades = semesters.map(s => computeSemesterGrade(s).finalGrade);
+            return {
+                cumulative: grades.length ? grades.reduce((a, b) => a + b, 0) / grades.length : 0,
+                semesterCount: semesters.length,
+                subjectCount: semesters.reduce((n, s) => n + s.subjects.length, 0),
+                gwa: gwaOf(gwa.subjects, gwa.useUnits)
+            };
+        }
+
+        function fmtDate(iso) {
+            try { return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+            catch (e) { return ''; }
+        }
+
+        function statBox(label, value, onDark) {
+            const box = onDark ? 'bg-white/10 border border-white/10' : 'bg-slate-50 dark:bg-[#1e2538]/70 border border-slate-200/70 dark:border-slate-700/50';
+            const lab = onDark ? 'text-brand-100 dark:text-slate-300' : 'text-slate-500 dark:text-slate-400';
+            const val = onDark ? 'text-white' : 'text-slate-800 dark:text-slate-200';
+            return `<div class="rounded-xl ${box} px-3 py-2.5"><div class="text-[10px] font-bold uppercase tracking-wider ${lab}">${label}</div><div class="text-lg font-extrabold ${val} leading-tight">${value}</div></div>`;
+        }
+
+        function yearStatsHtml(sum, onDark) {
+            return `<div class="grid grid-cols-2 gap-2">
+                ${statBox('Cumulative', sum.cumulative.toFixed(2) + '%', onDark)}
+                ${statBox('GWA', sum.gwa == null ? '–' : sum.gwa.toFixed(2), onDark)}
+                ${statBox('Semesters', sum.semesterCount, onDark)}
+                ${statBox('Subjects', sum.subjectCount, onDark)}
+            </div>`;
+        }
+
+        function renderYears() {
+            const grid = document.getElementById('years-grid');
+            if (!grid) return;
+            const cur = summarizeYear(appState.semesters, appState.gwa);
+            const currentCard = `
+                <div class="folder-card is-current rounded-2xl rounded-tl-md bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] text-white p-4 space-y-3 shadow-lg shadow-brand-600/20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-folder-open"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-100 dark:text-slate-300">Current year</span>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="cur-year-name" value="${escapeHtml(appState.currentYearName)}" oninput="renameCurrentYear(this.value)"
+                                    class="font-extrabold text-lg text-white bg-transparent hover:bg-white/10 focus:bg-white/10 px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-white/40 outline-none w-full transition" title="Click to rename">
+                                <button type="button" onclick="focusNameInput('cur-year-name')" class="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0" title="Rename" aria-label="Rename current year"><i class="fa-solid fa-pen text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    ${yearStatsHtml(cur, true)}
+                </div>`;
+
+            const archived = appState.years.map(y => {
+                const sum = summarizeYear(y.semesters, y.gwa);
+                return `
+                <button type="button" onclick="openFolder('${y.id}')" class="folder-card text-left w-full rounded-2xl rounded-tl-md bg-white dark:bg-[#141a2b] border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3 hover:-translate-y-0.5 hover:shadow-lg dark:hover:border-brand-500/60 transition cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-folder"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-extrabold text-lg text-slate-800 dark:text-slate-200 truncate">${escapeHtml(y.name)}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Saved ${fmtDate(y.savedAt)}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 dark:text-slate-500"></i>
+                    </div>
+                    ${yearStatsHtml(sum, false)}
+                </button>`;
+            }).join('');
+
+            const empty = appState.years.length === 0 ? `
+                <div class="folder-card rounded-2xl rounded-tl-md border-2 border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500 dark:text-slate-400 flex flex-col items-center justify-center gap-2 min-h-[11rem]">
+                    <i class="fa-solid fa-folder text-2xl"></i>
+                    <p>Saved years show up here as folders.</p>
+                </div>` : '';
+            grid.innerHTML = currentCard + archived + empty;
+        }
+
+        function renderSidebarFolders() {
+            const el = document.getElementById('sidebar-folders');
+            if (!el) return;
+            const rowCls = 'w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer text-left';
+            const idle = 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-brand-500/10 hover:text-slate-900 dark:hover:text-slate-100';
+            const on = 'bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-slate-200';
+            const curRow = `<button onclick="switchTab('grade')" class="${rowCls} ${idle}"><i class="fa-solid fa-folder-open text-brand-500 dark:text-brand-300"></i><span class="truncate flex-1">${escapeHtml(appState.currentYearName)}</span><span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-100 dark:bg-brand-500/25 text-brand-700 dark:text-slate-200">NOW</span></button>`;
+            const rows = appState.years.map(y => {
+                const sum = summarizeYear(y.semesters, y.gwa);
+                const badge = sum.gwa != null ? `GWA ${sum.gwa.toFixed(2)}` : `${sum.cumulative.toFixed(0)}%`;
+                const active = appState.activeTab === 'folder' && appState.activeFolderId === y.id;
+                return `<button onclick="openFolder('${y.id}')" class="${rowCls} ${active ? on : idle}"><i class="fa-solid fa-folder text-brand-500 dark:text-brand-300"></i><span class="truncate flex-1">${escapeHtml(y.name)}</span><span class="text-[10px] font-bold opacity-70 shrink-0">${badge}</span></button>`;
+            }).join('');
+            el.innerHTML = curRow + rows;
+            const sub = document.getElementById('nav-years-sub');
+            if (sub) sub.textContent = appState.years.length ? `${appState.years.length} saved folder${appState.years.length === 1 ? '' : 's'}` : 'Saved grades by year';
+        }
+
+        function renameCurrentYear(value) {
+            appState.currentYearName = value.trim() || defaultYearName();
+            saveState();
+            renderSidebarFolders();
+        }
+
+        function openFolder(id) {
+            appState.activeFolderId = id;
+            switchTab('folder');
+        }
+
+        function renameFolder(id, value) {
+            const y = appState.years.find(f => f.id === id);
+            if (!y) return;
+            y.name = value.trim() || 'Untitled Year';
+            saveState();
+            renderSidebarFolders();
+        }
+
+        function renderFolderView() {
+            const y = appState.years.find(f => f.id === appState.activeFolderId);
+            const box = document.getElementById('folder-view');
+            if (!y || !box) return;
+            const sum = summarizeYear(y.semesters, y.gwa);
+            const cat = (l, st) => st.max > 0 ? `${l} ${st.pct.toFixed(0)}%` : `${l} –`;
+
+            const semHtml = y.semesters.map((sem, i) => {
+                const res = computeSemesterGrade(sem);
+                const subs = sem.subjects.length ? sem.subjects.map(sub => {
+                    const r = computeSubjectGrade(sub);
+                    return `<div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538]/60 border border-slate-200/70 dark:border-slate-700/50">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(sub.name)}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">${[cat('Act', r.actStats), cat('Quiz', r.quizStats), cat('Exam', r.examStats), ...r.customStats.map(c => cat(escapeHtml(c.cat.name || 'N/A'), c.stats))].join(' · ')}</div>
+                        </div>
+                        <div class="text-base font-extrabold text-brand-600 dark:text-brand-300 shrink-0">${r.hasData ? r.finalGrade.toFixed(2) + '%' : '–'}</div>
+                    </div>`;
+                }).join('') : `<p class="text-xs text-slate-500 dark:text-slate-400 px-1">No subjects in this semester.</p>`;
+                return `<div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-lg grad-bg text-white text-xs font-extrabold flex items-center justify-center shrink-0">S${i + 1}</div>
+                            <h4 class="font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(sem.name)}</h4>
+                        </div>
+                        <div class="text-xl font-extrabold text-brand-600 dark:text-brand-300 shrink-0">${res.finalGrade.toFixed(2)}%</div>
+                    </div>
+                    <div class="space-y-2">${subs}</div>
+                </div>`;
+            }).join('');
+
+            const gSubs = y.gwa.subjects.filter(s => s.name || s.grade !== '');
+            const gwaRows = gSubs.map(s => `<div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1e2538]/60 text-sm">
+                    <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(s.name || 'Subject')}</span>
+                    <span class="text-slate-500 dark:text-slate-400 shrink-0">${y.gwa.useUnits ? `${s.units === '' ? '–' : s.units} u · ` : ''}<strong class="text-brand-600 dark:text-brand-300">${s.grade === '' ? '–' : s.grade}</strong></span>
+                </div>`).join('');
+            const gwaHtml = `<div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <h4 class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-award text-amber-500"></i> GWA Subjects</h4>
+                        <div class="text-xl font-extrabold text-brand-600 dark:text-brand-300">${sum.gwa == null ? '–' : sum.gwa.toFixed(2)}</div>
+                    </div>
+                    <div class="space-y-1.5">${gwaRows || '<p class="text-xs text-slate-500 dark:text-slate-400">No GWA subjects saved.</p>'}</div>
+                </div>`;
+
+            box.innerHTML = `
+                <div class="space-y-5">
+                    <button onclick="switchTab('years')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 transition cursor-pointer"><i class="fa-solid fa-arrow-left"></i> All folders</button>
+
+                    <div class="folder-card mt-4 rounded-2xl rounded-tl-md bg-white dark:bg-[#141a2b] border border-slate-200/80 dark:border-slate-700/60 p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-folder-open"></i></div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1">
+                                    <input type="text" id="folder-name-input" value="${escapeHtml(y.name)}" oninput="renameFolder('${y.id}', this.value)"
+                                        class="font-extrabold text-xl text-slate-800 dark:text-slate-200 bg-transparent hover:bg-slate-50 dark:hover:bg-brand-500/10 focus:bg-slate-50 dark:focus:bg-[#1e2538] px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-brand-400 outline-none w-full transition" title="Click to rename folder">
+                                    <button type="button" onclick="focusNameInput('folder-name-input')" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" title="Rename folder" aria-label="Rename folder"><i class="fa-solid fa-pen text-xs"></i></button>
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Saved ${fmtDate(y.savedAt)}</div>
+                            </div>
+                        </div>
+                        ${yearStatsHtml(sum, false)}
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="askFolderAction('restore')" class="py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-rotate-left"></i> Restore</button>
+                            <button onclick="askFolderAction('delete')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-300 transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-trash-can"></i> Delete</button>
+                        </div>
+                        <div id="folder-confirm" class="hidden p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/40 space-y-2.5"></div>
+                    </div>
+
+                    <div class="space-y-4">${semHtml}${gwaHtml}</div>
+                </div>`;
+        }
+
+        function askFolderAction(kind) {
+            const y = appState.years.find(f => f.id === appState.activeFolderId);
+            const box = document.getElementById('folder-confirm');
+            if (!y || !box) return;
+            box.dataset.kind = kind;
+            const msg = kind === 'restore'
+                ? `<strong>Restore “${escapeHtml(y.name)}”?</strong> This replaces your current semesters and GWA subjects with this folder’s copy. Save your current year to a folder first if you want to keep it.`
+                : `<strong>Delete “${escapeHtml(y.name)}”?</strong> This folder and its saved grades will be permanently removed.`;
+            box.innerHTML = `<p class="text-xs text-rose-800 dark:text-rose-200 leading-relaxed">${msg}</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="cancelFolderAction()" class="py-2 rounded-xl bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+                    <button onclick="confirmFolderAction()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">${kind === 'restore' ? 'Yes, Restore' : 'Yes, Delete'}</button>
+                </div>`;
+            box.classList.remove('hidden');
+        }
+
+        function cancelFolderAction() {
+            const box = document.getElementById('folder-confirm');
+            if (box) box.classList.add('hidden');
+        }
+
+        function refreshWorkspaceViews() {
+            document.getElementById('gwa-use-units').checked = appState.gwa.useUnits;
+            renderGwaSubjects();
+            renderSemesters();
+            syncPassingCategoryOptions();
+        }
+
+        function confirmFolderAction() {
+            const box = document.getElementById('folder-confirm');
+            const y = appState.years.find(f => f.id === appState.activeFolderId);
+            if (!box || !y) return;
+            if (box.dataset.kind === 'restore') {
+                appState.semesters = clone(y.semesters);
+                appState.gwa = { useUnits: y.gwa.useUnits, subjects: clone(y.gwa.subjects) };
+                appState.currentYearName = y.name;
+                appState.passing.targetSemesterId = '';
+                appState.passing.targetSubjectId = '';
+                appState.passing.targetItemId = '';
+                saveState();
+                refreshWorkspaceViews();
+                showToast(`Restored ${y.name} to your workspace`);
+                switchTab('grade');
+            } else {
+                appState.years = appState.years.filter(f => f.id !== y.id);
+                appState.activeFolderId = '';
+                saveState();
+                showToast('Folder deleted');
+                switchTab('years');
+            }
+        }
+
+        // ---- Save Year modal ----
+        function openArchiveModal() {
+            document.getElementById('archive-name').value = appState.currentYearName;
+            document.getElementById('archive-next').value = nextYearName(appState.currentYearName);
+            document.getElementById('archive-clear').checked = true;
+            document.getElementById('archive-keep-gwa').checked = true;
+            syncArchiveModal();
+            const modal = document.getElementById('archive-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeArchiveModal() {
+            const modal = document.getElementById('archive-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function syncArchiveModal() {
+            const clear = document.getElementById('archive-clear').checked;
+            document.getElementById('archive-next-wrap').classList.toggle('hidden', !clear);
+            document.getElementById('archive-confirm-btn').textContent = clear ? 'Save & Start Next' : 'Save Copy';
+            renderArchivePreview();
+        }
+
+        function renderArchivePreview() {
+            const sum = summarizeYear(appState.semesters, appState.gwa);
+            document.getElementById('archive-preview').innerHTML =
+                `<strong class="text-slate-800 dark:text-slate-200">Saving:</strong> ${sum.semesterCount} semester${sum.semesterCount === 1 ? '' : 's'} · ${sum.subjectCount} subject${sum.subjectCount === 1 ? '' : 's'} · Cumulative <strong>${sum.cumulative.toFixed(2)}%</strong> · GWA <strong>${sum.gwa == null ? '–' : sum.gwa.toFixed(2)}</strong>`;
+        }
+
+        function confirmArchive() {
+            const name = document.getElementById('archive-name').value.trim() || appState.currentYearName || defaultYearName();
+            const clear = document.getElementById('archive-clear').checked;
+            const snap = {
+                id: uid('year'),
+                name,
+                savedAt: new Date().toISOString(),
+                semesters: clone(appState.semesters),
+                gwa: { useUnits: appState.gwa.useUnits, subjects: clone(appState.gwa.subjects) }
+            };
+            appState.years.unshift(snap);
+
+            if (clear) {
+                const keepGwa = document.getElementById('archive-keep-gwa').checked && snap.gwa.subjects.length > 0;
+                appState.currentYearName = document.getElementById('archive-next').value.trim() || nextYearName(name);
+                appState.semesters = [createDefaultSemester(1)];
+                appState.gwa.subjects = keepGwa
+                    ? snap.gwa.subjects.map(s => ({ id: uid('sub'), name: s.name, units: s.units, grade: '' }))
+                    : getDefaultState().gwa.subjects;
+                appState.passing.targetSemesterId = '';
+                appState.passing.targetSubjectId = '';
+                appState.passing.targetItemId = '';
+            }
+            saveState();
+            closeArchiveModal();
+            refreshWorkspaceViews();
+            showToast(clear ? `Saved ${name}. ${appState.currentYearName} is ready` : `Saved a copy as ${name}`);
+            switchTab('years');
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { closeArchiveModal(); }
+        });
+
+        // =========================================================================
+        // CUSTOM DROPDOWNS (match the app theme instead of the native browser list)
+        // =========================================================================
+        function refreshCustomSelect(id) {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            let wrap = document.getElementById(id + '-cs');
+            if (!wrap) {
+                wrap = document.createElement('div');
+                wrap.id = id + '-cs';
+                wrap.className = 'cs-wrap relative ' + (sel.dataset.csClass || '');
+                sel.classList.add('hidden');
+                sel.after(wrap);
+            }
+            const opts = Array.from(sel.options);
+            const cur = opts.find(o => o.value === sel.value) || opts[0];
+            wrap.innerHTML = `
+                <button type="button" onclick="toggleCustomSelect('${id}')"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-brand-400 dark:hover:border-brand-500 focus:border-brand-500 outline-none transition cursor-pointer text-left">
+                    <span class="truncate">${escapeHtml(cur ? cur.text : '')}</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] opacity-70 shrink-0"></i>
+                </button>
+                <div class="cs-panel hidden absolute ${sel.dataset.csAlign === 'right' ? 'right-0' : 'left-0'} top-full mt-1.5 z-40 min-w-full w-max max-w-xs max-h-60 overflow-auto p-1.5 rounded-xl bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 shadow-xl shadow-black/30 space-y-0.5">
+                    ${opts.map(o => {
+                        const selected = cur && o.value === cur.value;
+                        const isNew = o.value === '__new__';
+                        const cls = selected
+                            ? 'cs-selected bg-brand-100 text-brand-800 dark:bg-brand-600/30 dark:text-brand-100'
+                            : (isNew ? 'text-brand-600 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-500/20'
+                                     : 'text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-500/20');
+                        return `<button type="button" data-v="${escapeHtml(o.value)}" onclick="pickCustomSelect('${id}', this.dataset.v)"
+                            class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${cls}">${escapeHtml(o.text)}</button>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function closeAllCustomSelects(exceptId) {
+            document.querySelectorAll('.cs-wrap').forEach(w => {
+                if (w.id !== exceptId) w.querySelector('.cs-panel')?.classList.add('hidden');
+            });
+        }
+
+        function toggleCustomSelect(id) {
+            closeAllCustomSelects(id + '-cs');
+            const panel = document.querySelector(`#${id}-cs .cs-panel`);
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function pickCustomSelect(id, value) {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            sel.value = value;
+            sel.dispatchEvent(new Event('change'));
+            closeAllCustomSelects();
+            refreshCustomSelect(id);
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.cs-wrap')) closeAllCustomSelects();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeAllCustomSelects();
+        });
+
+        // =========================================================================
+        // UTILITIES & INITIALIZATION
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function hydrateUI() {
+            applyUiSettings();
+
+            // Hydrate Passing Calculator
+            document.getElementById('pass-score').value = appState.passing.score;
+            document.getElementById('pass-total').value = appState.passing.total;
+            document.getElementById('pass-custom-pct').value = appState.passing.customPct;
+            syncPassingCategoryOptions();
+            calculatePassing();
+
+            // Hydrate Semester Grade Calculator
+            renderSemesters();
+
+            // Hydrate GWA Calculator
+            document.getElementById('gwa-use-units').checked = appState.gwa.useUnits;
+            renderGwaSubjects();
+
+            // Activate saved tab
+            switchTab(appState.activeTab || 'passing');
+        }
+
+        window.addEventListener('DOMContentLoaded', hydrateUI);
+    </script>
+</body>
+</html>
