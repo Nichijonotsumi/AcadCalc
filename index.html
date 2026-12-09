@@ -616,7 +616,13 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <!-- Input Card -->
                     <div class="lg:col-span-5 bg-white dark:bg-[#141a2b] dark:backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-xs p-6 compact-pad space-y-5">
-                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base border-b border-slate-100 dark:border-slate-700/50 pb-3">Enter Your Assessment Details</h3>
+                        <div class="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700/50 pb-3">
+                            <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base">Assessment Details</h3>
+                            <button type="button" onclick="clearScoreInputs()" title="Clear all inputs" aria-label="Clear all inputs"
+                                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 dark:hover:border-brand-500 transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i> Clear all
+                            </button>
+                        </div>
                         
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Your Score</label>
@@ -639,9 +645,9 @@
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Custom Target Percentage (%)</label>
                             <div class="relative">
-                                <input type="number" id="pass-custom-pct" value="0" min="0" max="100" step="any" oninput="calculatePassing()"
-                                    class="w-full px-4 py-3.5 rounded-xl bg-brand-50/50 dark:bg-brand-500/10 border border-brand-200 dark:border-slate-700 text-lg font-bold text-brand-700 dark:text-slate-300 focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none transition" placeholder="0">
-                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-brand-500 dark:text-brand-300">%</span>
+                                <input type="number" id="pass-custom-pct" value="75" min="0" max="100" step="any" oninput="calculatePassing()"
+                                    class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-800 dark:text-slate-200 focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none transition" placeholder="75">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 dark:text-slate-400">%</span>
                             </div>
                         </div>
 
@@ -950,7 +956,7 @@
                 passing: {
                     score: 0,
                     total: 0,
-                    customPct: 0,
+                    customPct: 75,
                     targetSemesterId: '',
                     targetSubjectId: '',
                     targetCategory: 'activities',
@@ -993,6 +999,7 @@
                 }));
                 ensureCats(parsed.semesters);
                 (parsed.years || []).forEach(y => ensureCats(y.semesters));
+                if (parsed.passing && !parsed.passing.customPct) parsed.passing.customPct = 75;
                 const def = getDefaultState();
                 if (!parsed.ui || parsed.ui.themeV !== 2) {
                     parsed.ui = { ...(parsed.ui || {}), themeV: 2 };
@@ -1338,6 +1345,18 @@
             saveState();
             renderSemesters();
             showToast(`Saved ${score}/${total} to ${sem.name} • ${sub.name} • ${savedName}`);
+        }
+
+        // Reset every Score Calculator input (custom target returns to its 75% default)
+        function clearScoreInputs() {
+            document.getElementById('pass-score').value = 0;
+            document.getElementById('pass-total').value = 0;
+            document.getElementById('pass-custom-pct').value = 75;
+            calculatePassing();
+            showToast('Inputs cleared');
+            const first = document.getElementById('pass-score');
+            first.focus();
+            first.select();
         }
 
         function calculatePassing() {
