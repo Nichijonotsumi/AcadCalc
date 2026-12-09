@@ -55,7 +55,7 @@
     </script>
     <style>
         /* Inline icon set (replaces Font Awesome) */
-        :where(.fa-solid){display:inline-block;width:1em;height:1em;vertical-align:-0.125em;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+        :where(.fa-solid){flex-shrink:0;display:inline-block;width:1em;height:1em;vertical-align:-0.125em;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
         .fa-plus{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12h14M12 5v14%22/%3E%3C/svg%3E")}
         .fa-minus{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12h14%22/%3E%3C/svg%3E")}
         .fa-award{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%226%22/%3E%3Cpath d=%22M15.477 12.89 17 22l-5-3-5 3 1.523-9.11%22/%3E%3C/svg%3E")}
@@ -139,14 +139,7 @@
 
         /* ===================== Midnight + Coral/Violet design system ===================== */
         /* Dark canvas */
-        html.dark body {
-            background:
-                radial-gradient(60rem 32rem at 12% -8%, rgb(var(--brand-500-rgb) / 0.10), transparent 60%),
-                radial-gradient(46rem 28rem at 100% 0%, rgb(var(--grad-from-rgb) / 0.06), transparent 60%),
-                #0b0f19;
-            background-attachment: fixed;
-            color: #e2e8f0;
-        }
+        html.dark body { background: #0b0f19; color: #e2e8f0; }
         /* Light canvas */
         html:not(.dark) body { background: #f8fafc; color: #1e293b; }
         html { color-scheme: light; }
@@ -187,10 +180,10 @@
         input:not([type="checkbox"]):not([type="range"]):focus, select:focus, textarea:focus {
             outline: none !important;
             border-color: var(--brand-500) !important;
-            box-shadow: 0 0 0 3px rgb(var(--brand-500-rgb) / 0.25) !important;
+            box-shadow: 0 0 0 1px var(--brand-500) !important;
         }
         html.dark input:not([type="checkbox"]):not([type="range"]):focus, html.dark select:focus, html.dark textarea:focus {
-            box-shadow: 0 0 0 3px rgb(var(--brand-500-rgb) / 0.35), 0 0 16px rgb(var(--grad-from-rgb) / 0.18) !important;
+            box-shadow: 0 0 0 1px var(--brand-500) !important;
         }
         html:not(.dark) input:not([type="checkbox"]):not([type="range"]):not([class*="bg-transparent"]) { background-color: #ffffff; }
         html.dark input:not([type="checkbox"]):not([type="range"]):not([class*="bg-transparent"]) { background-color: #1e2538; }
@@ -273,13 +266,64 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
-    </style>
+    
+        /* ===================== Minimal layer (flat, quiet, lots of air) ===================== */
+        :root { --line: #e5e7eb; --surface: #ffffff; --muted: #64748b; }
+        html.dark { --line: #232b3f; --surface: #141a2b; --muted: #94a3b8; }
+
+        /* No gradients, no glow: one flat accent */
+        button.bg-brand-600, .nav-btn > div.bg-brand-600, .grad-bg, .grad-bg-r, html.dark .grad-dark,
+        .theme-switch .ts-thumb, .ts-mini .ts-thumb {
+            background-image: none !important;
+            background-color: rgb(var(--brand-600-rgb)) !important;
+        }
+        button.bg-brand-600:hover { background-image: none !important; background-color: rgb(var(--brand-700-rgb)) !important; box-shadow: none !important; }
+        button.bg-brand-600 { border-radius: .5rem !important; font-weight: 600 !important; text-shadow: none !important; box-shadow: none !important; }
+        button.bg-brand-600:disabled { background-color: transparent !important; }
+        [class*="shadow"]:not(.keep-shadow):not(.cs-panel):not(.cat-menu) { box-shadow: none !important; }
+        .theme-switch .ts-thumb, .ts-mini .ts-thumb { box-shadow: none !important; }
+        .cs-panel button:hover, .cs-panel button.cs-selected { box-shadow: none !important; }
+        html.dark [class*="bg-[#141a2b]"]:not(.keep-shadow), html:not(.dark) .bg-white:is(.rounded-2xl, .rounded-3xl):not(.keep-shadow) { box-shadow: none !important; }
+        html.dark .mnav-btn[aria-current="page"] .mnav-ic { box-shadow: none !important; }
+
+        /* Softer corners, lighter type */
+        .rounded-3xl { border-radius: .875rem !important; }
+        .rounded-2xl { border-radius: .75rem !important; }
+        .rounded-xl { border-radius: .5rem !important; }
+        .font-extrabold, .font-bold { font-weight: 600 !important; }
+        h2.font-extrabold { font-weight: 600 !important; letter-spacing: -0.01em; }
+
+        /* Hero cards: flat accent block */
+        .hero { background-image: none !important; background-color: rgb(var(--brand-600-rgb)) !important; border-color: transparent !important; }
+        html.dark .hero { background-color: rgb(var(--brand-600-rgb) / 0.14) !important; border: 1px solid rgb(var(--brand-500-rgb) / 0.35) !important; }
+        .hero #pass-progress-bar { background-color: #fff !important; }
+        .hero .overflow-hidden.rounded-full { background-color: rgb(255 255 255 / 0.25) !important; }
+        .folder-card::before { display: none !important; }
+
+        /* Quiet chrome: no pills, no helper subtitles, no icon tiles in the menu */
+        span.rounded-full.mb-2 { display: none !important; }
+        .nav-btn { padding-top: .5rem !important; padding-bottom: .5rem !important; box-shadow: none !important; }
+        .nav-btn > div:last-child > div:nth-child(2) { display: none; }
+        .nav-btn > div:first-child { background: transparent !important; background-image: none !important; color: inherit !important; width: 1.25rem; height: 1.25rem; }
+        [class*="bg-brand-100"].flex.items-center.justify-center, [class*="bg-brand-50"].flex.items-center.justify-center { background: transparent !important; }
+        .cat-col .w-7.h-7, .cat-col .w-8.h-8 { background: transparent !important; color: var(--muted) !important; }
+
+        /* Grade calculator: semester -> subject cards, categories as plain columns */
+        .sem-wrap { background: transparent !important; border: 0 !important; padding: 0 !important; }
+        .sub-card { background: var(--surface) !important; }
+        .cat-col { background: transparent !important; border: 0 !important; padding: 0 !important; }
+        .cat-col + .cat-col { border-top: 1px solid var(--line) !important; padding-top: 1rem !important; }
+        .cat-col .group { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+        @media (min-width: 1024px) {
+            .cat-col + .cat-col { border-top: 0 !important; padding-top: 0 !important; border-left: 1px solid var(--line) !important; padding-left: 1rem !important; }
+        }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-300">
 
     <!-- Settings Modal -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-5 transform transition-all max-h-[90vh] overflow-y-auto">
+        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 keep-shadow rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-5 transform transition-all max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center">
@@ -309,8 +353,8 @@
                     <button onclick="setDarkMode(true)" id="setting-theme-dark" class="p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 flex items-center gap-2.5 text-left transition cursor-pointer">
                         <span class="w-7 h-7 rounded-lg grad-bg text-white flex items-center justify-center text-sm"><i class="fa-solid fa-moon"></i></span>
                         <div>
-                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Midnight Coral</div>
-                            <div class="text-[10px] text-slate-500">Dark, coral &amp; violet</div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Midnight</div>
+                            <div class="text-[10px] text-slate-500">Dark, minimal</div>
                         </div>
                     </button>
                 </div>
@@ -321,8 +365,8 @@
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Accent Color</label>
                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
                     <button onclick="setAccentColor('midnight')" data-accent-btn="midnight" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
-                        <span class="w-5 h-5 rounded-full grad-bg shadow-xs" style="background-image:linear-gradient(135deg,#f87171,#8b5cf6)"></span>
-                        <span>Coral</span>
+                        <span class="w-5 h-5 rounded-full grad-bg shadow-xs" style="background:#8b5cf6"></span>
+                        <span>Violet</span>
                     </button>
                     <button onclick="setAccentColor('indigo')" data-accent-btn="indigo" class="accent-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition cursor-pointer">
                         <span class="w-5 h-5 rounded-full bg-indigo-500 shadow-xs"></span>
@@ -398,7 +442,7 @@
 
     <!-- Save Year Modal -->
     <div id="archive-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 keep-shadow rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-folder-plus"></i></div>
@@ -457,11 +501,11 @@
                     </div>
                     <!-- Mobile Quick Theme & Settings -->
                     <div class="flex md:hidden items-center gap-1.5">
-                        <button type="button" onclick="toggleDarkMode()" role="switch" aria-checked="true" aria-label="Toggle light / dark mode" class="theme-btn p-3 rounded-xl bg-slate-50 dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Toggle Dark Mode">
+                        <button type="button" onclick="toggleDarkMode()" role="switch" aria-checked="true" aria-label="Toggle light / dark mode" class="theme-btn flex items-center justify-center w-11 h-11 rounded-xl bg-slate-50 dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Toggle Dark Mode">
                             <i class="fa-solid fa-moon text-brand-600 dark:hidden"></i>
                             <i class="fa-solid fa-sun hidden dark:inline text-amber-300"></i>
                         </button>
-                        <button onclick="openSettingsModal()" class="p-3 rounded-xl bg-slate-50 dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Settings" aria-label="Settings">
+                        <button onclick="openSettingsModal()" class="flex items-center justify-center w-11 h-11 rounded-xl bg-slate-50 dark:bg-brand-500/15 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Settings" aria-label="Settings">
                             <i class="fa-solid fa-sliders"></i>
                         </button>
                     </div>
@@ -539,7 +583,7 @@
                         <i class="fa-solid fa-circle-info text-brand-500 dark:text-brand-300"></i>
                         <span>Auto-Saving Enabled</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Click any semester, subject, activity, quiz, exam, or folder name to rename it directly.</p>
+                    <p class="hidden text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Click any semester, subject, activity, quiz, exam, or folder name to rename it directly.</p>
                 </div>
             </div>
         </aside>
@@ -643,12 +687,12 @@
                     <!-- Results Card -->
                     <div class="lg:col-span-7 space-y-5">
                         <!-- Current Percentage Banner -->
-                        <div class="bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-[#1e2538] dark:via-[#1e2538] dark:to-brand-900 border border-transparent dark:border-slate-700 rounded-2xl p-6 compact-pad text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="hero bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-[#1e2538] dark:via-[#1e2538] dark:to-brand-900 border border-transparent dark:border-slate-700 rounded-2xl p-6 compact-pad text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-300 dark:text-brand-300">Your Current Percentage</p>
                                 <div class="flex items-baseline gap-3 mt-1">
                                     <span id="pass-current-pct" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0.00%</span>
-                                    <span id="pass-fraction-display" class="text-sm text-slate-300 dark:text-slate-400 font-medium">(0 / 0)</span>
+                                    <span id="pass-fraction-display" class="whitespace-nowrap text-sm text-slate-300 dark:text-slate-400 font-medium">(0 / 0)</span>
                                 </div>
                             </div>
                             <div class="w-full sm:w-auto">
@@ -764,7 +808,7 @@
 
                     <!-- GWA Result Card -->
                     <div class="lg:col-span-4 space-y-4">
-                        <div class="bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] border border-transparent dark:border-brand-500/40 rounded-2xl p-6 compact-pad text-white shadow-lg shadow-brand-600/20">
+                        <div class="hero bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] border border-transparent dark:border-brand-500/40 rounded-2xl p-6 compact-pad text-white shadow-lg shadow-brand-600/20">
                             <p class="text-xs font-semibold uppercase tracking-wider text-brand-200 dark:text-slate-300">Overall Computed GWA</p>
                             <div class="mt-2 flex items-baseline gap-2">
                                 <span id="gwa-result-value" class="text-5xl font-extrabold tracking-tight">0.00</span>
@@ -1732,7 +1776,7 @@
                 : `<h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm">${title}</h4>`;
 
             return `
-                <div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-3 sm:p-4 compact-pad flex flex-col justify-between space-y-4">
+                <div class="cat-col bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-3 sm:p-4 compact-pad flex flex-col justify-between space-y-4">
                     <div>
                         <!-- Category Header + Weight -->
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/50">
@@ -1811,7 +1855,7 @@
         function renderSubjectCard(sem, sub, sIdx) {
             const open = isSubjectOpen(sem, sub);
             return `
-                <div class="bg-slate-50/80 dark:bg-[#10162a] rounded-2xl border border-slate-200/80 dark:border-slate-700/50 p-3 sm:p-4 compact-pad space-y-4">
+                <div class="sub-card bg-slate-50/80 dark:bg-[#10162a] rounded-2xl border border-slate-200/80 dark:border-slate-700/50 p-3 sm:p-4 compact-pad space-y-4">
                     <!-- Subject Header (tap to expand / collapse) -->
                     <div onclick="headerClick(event, '${sub.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -1861,7 +1905,7 @@
                     ? `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-[#1e2538]/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/60">No subjects yet. Add one below.</div>`
                     : sem.subjects.map((sub, sIdx) => renderSubjectCard(sem, sub, sIdx)).join('');
                 return `
-                    <div class="bg-slate-100/70 dark:bg-[#0f1424] dark:backdrop-blur-md rounded-3xl border border-slate-200/90 dark:border-slate-700/60 p-3 sm:p-6 compact-pad space-y-5 shadow-xs">
+                    <div class="sem-wrap bg-slate-100/70 dark:bg-[#0f1424] dark:backdrop-blur-md rounded-3xl border border-slate-200/90 dark:border-slate-700/60 p-3 sm:p-6 compact-pad space-y-5 shadow-xs">
                         <!-- Semester Header (tap to expand / collapse) -->
                         <div onclick="headerClick(event, '${sem.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#141a2b] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 cursor-pointer">
                             <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -1991,7 +2035,7 @@
 
                         <div class="${useUnits ? 'sm:col-span-3' : 'col-span-2 sm:col-span-5'}">
                             <label class="block sm:hidden text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Final Grade</label>
-                            <input type="number" value="${sub.grade}" min="0" step="any" placeholder="e.g. 1.50 or 90"
+                            <input type="number" value="${sub.grade}" min="0" step="any" placeholder="1.50 / 90"
                                 oninput="updateGwaSubject('${sub.id}', 'grade', this.value)"
                                 class="w-full px-3 py-2 text-center text-sm font-extrabold text-brand-700 dark:text-slate-300 bg-brand-50/40 dark:bg-brand-500/10 border border-brand-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-[#1e2538] focus:border-brand-500 outline-none">
                         </div>
@@ -2137,7 +2181,7 @@
             if (!grid) return;
             const cur = summarizeYear(appState.semesters, appState.gwa);
             const currentCard = `
-                <div class="folder-card is-current rounded-2xl rounded-tl-md bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] text-white p-4 space-y-3 shadow-lg shadow-brand-600/20">
+                <div class="hero folder-card is-current rounded-2xl rounded-tl-md bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] text-white p-4 space-y-3 shadow-lg shadow-brand-600/20">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-folder-open"></i></div>
                         <div class="flex-1 min-w-0">
