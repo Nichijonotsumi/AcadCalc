@@ -308,7 +308,7 @@
         [class*="bg-brand-100"].flex.items-center.justify-center, [class*="bg-brand-50"].flex.items-center.justify-center { background: transparent !important; }
         .cat-col .w-7.h-7, .cat-col .w-8.h-8 { background: transparent !important; color: var(--muted) !important; }
 
-        /* Grade calculator: semester -> subject cards, categories as plain columns */
+        /* Grade calculator: flat subject cards, categories as plain columns */
         .sem-wrap { background: transparent !important; border: 0 !important; padding: 0 !important; }
         .sub-card { background: var(--surface) !important; }
         .cat-col { background: transparent !important; border: 0 !important; padding: 0 !important; }
@@ -419,7 +419,7 @@
                         <div class="space-y-1">
                             <p class="text-xs font-bold text-rose-900 dark:text-rose-200">Are you sure?</p>
                             <p class="text-[11px] text-rose-700 dark:text-rose-300/90 leading-relaxed">
-                                Pressing <strong>Yes</strong> will erase all your entered scores, custom semester/activity/quiz/exam names, added semesters, and GWA subjects, restoring the workspace to the original starting defaults. Your saved year folders are kept.
+                                Pressing <strong>Yes</strong> will erase all your entered scores, custom subject/activity/quiz/exam names, added subjects, and GWA subjects, restoring the workspace to the original starting defaults. Your saved Academic Records folders are kept.
                             </p>
                         </div>
                     </div>
@@ -440,46 +440,64 @@
         </div>
     </div>
 
-    <!-- Save Year Modal -->
-    <div id="archive-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+    <!-- Save Subject to Academic Records Modal -->
+    <div id="save-subject-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 keep-shadow rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-floppy-disk"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base">Save Subject</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Add it to your Academic Records</p>
+                    </div>
+                </div>
+                <button onclick="closeSaveSubjectModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="save-subject-wrap" class="hidden">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="save-subject-select">Subject</label>
+                <select id="save-subject-select" onchange="renderSaveSubjectPreview()" data-cs-class="w-full" class="hidden"></select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="save-folder-select">Save to folder</label>
+                <select id="save-folder-select" data-cs-class="w-full" class="hidden"></select>
+                <p id="save-folder-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5"></p>
+            </div>
+
+            <div id="save-subject-preview" class="rounded-2xl bg-slate-50 dark:bg-[#1e2538]/70 border border-slate-200/70 dark:border-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closeSaveSubjectModal()" class="py-3 rounded-xl bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Cancel</button>
+                <button onclick="confirmSaveSubject()" id="save-subject-confirm-btn" class="py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition cursor-pointer">Save Subject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Folder Modal -->
+    <div id="new-folder-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 keep-shadow rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-folder-plus"></i></div>
                     <div>
-                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base">Save Year to Folder</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Keep a snapshot of your grades</p>
+                        <h3 class="font-bold text-slate-800 dark:text-slate-200 text-base">New Folder</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">A folder inside your Academic Records</p>
                     </div>
                 </div>
-                <button onclick="closeArchiveModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                <button onclick="closeNewFolderModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="archive-name">Folder name</label>
-                <input id="archive-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:border-brand-500 outline-none" placeholder="e.g. AY 2026–2027" oninput="renderArchivePreview()">
-            </div>
-
-            <div id="archive-preview" class="rounded-2xl bg-slate-50 dark:bg-[#1e2538]/70 border border-slate-200/70 dark:border-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></div>
-
-            <label class="flex items-start gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-                <input type="checkbox" id="archive-clear" checked onchange="syncArchiveModal()" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
-                <span>Start the next academic year with a clean workspace<span class="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">Uncheck to just save a backup copy and keep working.</span></span>
-            </label>
-
-            <div id="archive-next-wrap" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="archive-next">Next year name</label>
-                    <input id="archive-next" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:border-brand-500 outline-none">
-                </div>
-                <label class="flex items-start gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-                    <input type="checkbox" id="archive-keep-gwa" checked class="mt-0.5 rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
-                    <span>Keep my GWA subject names &amp; units<span class="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">Only the grades are cleared.</span></span>
-                </label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" for="new-folder-name">Folder name</label>
+                <input id="new-folder-name" type="text" maxlength="40" placeholder="folder 1"
+                    onkeydown="if (event.key === 'Enter') confirmNewFolder();"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-200 focus:border-brand-500 outline-none">
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
-                <button onclick="closeArchiveModal()" class="py-3 rounded-xl bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Cancel</button>
-                <button onclick="confirmArchive()" id="archive-confirm-btn" class="py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition cursor-pointer">Save Folder</button>
+                <button onclick="closeNewFolderModal()" class="py-3 rounded-xl bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">Cancel</button>
+                <button onclick="confirmNewFolder()" class="py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition cursor-pointer">Create Folder</button>
             </div>
         </div>
     </div>
@@ -531,7 +549,7 @@
                         </div>
                         <div class="text-left min-w-0">
                             <div class="leading-tight truncate">Grade Calculator</div>
-                            <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">Per semester breakdown</div>
+                            <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">Per subject breakdown</div>
                         </div>
                     </button>
 
@@ -545,14 +563,14 @@
                         </div>
                     </button>
                 
-                    <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Academic Years</p>
+                    <p id="nav-records-label" class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Academic Records</p>
                     <button onclick="switchTab('years')" id="nav-years" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 md:px-4 md:py-3.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-brand-500/10 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200">
                         <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1e2538] text-slate-500 dark:text-brand-300 flex items-center justify-center shrink-0 transition-colors">
                             <i class="fa-solid fa-folder"></i>
                         </div>
                         <div class="text-left min-w-0">
-                            <div class="leading-tight truncate">Year Folders</div>
-                            <div id="nav-years-sub" class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">Saved grades by year</div>
+                            <div id="nav-years-label" class="leading-tight truncate">Academic Records</div>
+                            <div id="nav-years-sub" class="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">Saved subjects by folder</div>
                         </div>
                     </button>
                     <div id="sidebar-folders" class="ml-7 pl-2 border-l border-slate-200 dark:border-slate-700/60 space-y-0.5"></div>
@@ -583,7 +601,7 @@
                         <i class="fa-solid fa-circle-info text-brand-500 dark:text-brand-300"></i>
                         <span>Auto-Saving Enabled</span>
                     </div>
-                    <p class="hidden text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Click any semester, subject, activity, quiz, exam, or folder name to rename it directly.</p>
+                    <p class="hidden text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Click any subject, activity, quiz, exam, or folder name to rename it directly.</p>
                 </div>
             </div>
         </aside>
@@ -654,9 +672,8 @@
                         <!-- Save to Grade Calculator Section -->
                         <div class="pt-4 border-t border-slate-100 dark:border-slate-700/50 space-y-3">
                             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Send Score to Grade Calculator</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <select id="pass-target-semester" onchange="onPassingTargetChange('semester', this.value)" data-cs-class="min-w-0" class="hidden"></select>
-                                <select id="pass-target-subject" onchange="onPassingTargetChange('subject', this.value)" data-cs-class="min-w-0" data-cs-align="right" class="hidden"></select>
+                            <div class="grid grid-cols-1 gap-2">
+                                <select id="pass-target-subject" onchange="onPassingTargetChange('subject', this.value)" data-cs-class="min-w-0" class="hidden"></select>
                             </div>
 
                             <!-- Category Buttons (Activity, Quiz, Exam) -->
@@ -718,7 +735,7 @@
             </section>
 
             <!-- ===================================================================== -->
-            <!-- 2. GRADE CALCULATOR (PER SEMESTER)                                    -->
+            <!-- 2. GRADE CALCULATOR (SUBJECTS, ACTIVITIES, QUIZZES, EXAMS)         -->
             <!-- ===================================================================== -->
             <section id="section-grade" class="calculator-section hidden space-y-6 compact-space">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -727,31 +744,14 @@
                             <i class="fa-solid fa-layer-group"></i> Term Breakdown
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">Grade Calculator</h2>
-                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Customize category weights, edit names inline, and add semesters, subjects, activities, quizzes, or exams.</p>
-                    </div>
-                    <button onclick="addSemester()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/25 transition cursor-pointer shrink-0">
-                        <i class="fa-solid fa-plus"></i> Add Semester
-                    </button>
-                </div>
-
-                <!-- Overall All-Semesters Summary Strip -->
-                <div class="bg-white dark:bg-[#141a2b] dark:backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 sm:p-5 compact-pad shadow-xs flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-chart-line"></i>
-                        </div>
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cumulative Semester Average</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Average across <span id="total-semesters-count" class="font-bold text-slate-700 dark:text-slate-200">1</span> semester(s)</p>
-                        </div>
-                    </div>
-                    <div class="flex items-baseline gap-3">
-                        <span id="cumulative-semester-grade" class="text-3xl font-extrabold text-slate-800 dark:text-slate-200">0.00%</span>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Customize category weights, edit names inline, and add subjects, activities, quizzes, or exams.</p>
                     </div>
                 </div>
 
-                <!-- Semesters Container -->
-                <div class="flex items-center justify-end gap-2">
+                <!-- Subjects Container -->
+                <div class="flex items-center justify-end gap-2 flex-wrap">
+                    <button type="button" id="hide-done-btn" onclick="toggleHideDone()" disabled
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700"></button>
                     <button onclick="setAllSections(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition cursor-pointer">Expand all</button>
                     <button onclick="setAllSections(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition cursor-pointer">Collapse all</button>
                 </div>
@@ -851,20 +851,22 @@
             </section>
 
             <!-- ===================================================================== -->
-            <!-- 4. ACADEMIC YEAR FOLDERS                                              -->
+            <!-- 4. ACADEMIC RECORDS                                                   -->
             <!-- ===================================================================== -->
             <section id="section-years" class="calculator-section hidden space-y-6 compact-space">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
+                    <div class="min-w-0">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 mb-2">
-                            <i class="fa-solid fa-folder"></i> Academic Years
+                            <i class="fa-solid fa-folder"></i> Academic Records
                         </span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">Year Folders</h2>
-                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Moving up? Save this year's grades into a folder, then start the next year with a clean workspace.</p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-200 tracking-tight">Academic Records</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Your saved subjects live here, organized in folders you create.</p>
                     </div>
-                    <button onclick="openArchiveModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/25 transition cursor-pointer shrink-0">
-                        <i class="fa-solid fa-folder-plus"></i> Save Year &amp; Start Next
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="openNewFolderModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-brand-500 font-semibold text-sm transition cursor-pointer">
+                            <i class="fa-solid fa-folder-plus"></i> New Folder
+                        </button>
+                    </div>
                 </div>
                 <div id="years-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-9 pt-4"></div>
             </section>
@@ -882,7 +884,7 @@
             <button type="button" class="mnav-btn" data-tab="passing" onclick="switchTab('passing')"><span class="mnav-ic"><i class="fa-solid fa-bullseye"></i></span><span>Score</span></button>
             <button type="button" class="mnav-btn" data-tab="grade" onclick="switchTab('grade')"><span class="mnav-ic"><i class="fa-solid fa-layer-group"></i></span><span>Grades</span></button>
             <button type="button" class="mnav-btn" data-tab="gwa" onclick="switchTab('gwa')"><span class="mnav-ic"><i class="fa-solid fa-award"></i></span><span>GWA</span></button>
-            <button type="button" class="mnav-btn" data-tab="years" onclick="switchTab('years')"><span class="mnav-ic"><i class="fa-solid fa-folder"></i></span><span>Years</span></button>
+            <button type="button" class="mnav-btn" data-tab="years" onclick="switchTab('years')"><span class="mnav-ic"><i class="fa-solid fa-folder"></i></span><span>Records</span></button>
         </div>
     </nav>
 
@@ -901,6 +903,7 @@
             return {
                 id: uid('subj'),
                 name: `Subject ${num}`,
+                units: 3,
                 weights: { activities: 30, quizzes: 30, exams: 40 },
                 customCategories: [],
                 activities: [
@@ -930,22 +933,22 @@
                 const sub = sem.subjects.find(s => s.id === subId);
                 if (sub) return { sem, sub };
             }
+            // Saved copies inside Academic Records folders are editable too
+            for (const folder of appState.folders) {
+                const sub = (folder.subjects || []).find(s => s.id === subId);
+                if (sub) return { folder, sub };
+            }
             return null;
-        }
-
-        function defaultYearName() {
-            const d = new Date();
-            const start = d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
-            return `AY ${start}–${start + 1}`;
         }
 
         function getDefaultState() {
             return {
                 activeTab: 'passing',
-                currentYearName: defaultYearName(),
+                recordsName: 'Academic Records',
                 open: {},
                 activeFolderId: '',
-                years: [],
+                folders: [],
+                hideDone: false,
                 ui: {
                     darkMode: true,
                     accent: 'midnight',
@@ -993,12 +996,44 @@
                         delete sem.weights; delete sem.activities; delete sem.quizzes; delete sem.exams;
                     }
                 });
+                // Semesters are gone from the UI: fold every semester's subjects into one workspace list
+                if (Array.isArray(parsed.semesters) && parsed.semesters.length > 1) {
+                    const merged = parsed.semesters[0];
+                    merged.subjects = merged.subjects || [];
+                    parsed.semesters.slice(1).forEach(s => (s.subjects || []).forEach(sub => merged.subjects.push(sub)));
+                    parsed.semesters = [merged];
+                } else if (!Array.isArray(parsed.semesters) || parsed.semesters.length === 0) {
+                    parsed.semesters = [createDefaultSemester(1)];
+                }
+                // Legacy "year" snapshots become Academic Record folders
+                if (!Array.isArray(parsed.folders)) {
+                    parsed.folders = (Array.isArray(parsed.years) ? parsed.years : []).map(y => {
+                        const f = JSON.parse(JSON.stringify(y));
+                        if (!Array.isArray(f.subjects)) f.subjects = [];
+                        if (!Array.isArray(f.semesters)) f.semesters = [];
+                        if (!f.gwa) f.gwa = { useUnits: true, subjects: [] };
+                        return f;
+                    });
+                }
+                delete parsed.years;
+                delete parsed.currentYearName;
+                if (typeof parsed.recordsName !== 'string' || !parsed.recordsName.trim()) parsed.recordsName = 'Academic Records';
+                if (typeof parsed.hideDone !== 'boolean') parsed.hideDone = false;
                 // Make sure every subject (workspace + saved folders) has a customCategories list
                 const ensureCats = sems => (sems || []).forEach(sem => (sem.subjects || []).forEach(sub => {
                     if (!Array.isArray(sub.customCategories)) sub.customCategories = [];
+                    if (typeof sub.done !== 'boolean') sub.done = false;
+                    if (typeof sub.units !== 'number' || !isFinite(sub.units)) sub.units = 3;
                 }));
                 ensureCats(parsed.semesters);
-                (parsed.years || []).forEach(y => ensureCats(y.semesters));
+                (parsed.folders || []).forEach(f => {
+                    ensureCats(f.semesters);
+                    (f.subjects || []).forEach(sub => {
+                        if (!Array.isArray(sub.customCategories)) sub.customCategories = [];
+                        if (typeof sub.done !== 'boolean') sub.done = false;
+                        if (typeof sub.units !== 'number' || !isFinite(sub.units)) sub.units = 3;
+                    });
+                });
                 if (parsed.passing && !parsed.passing.customPct) parsed.passing.customPct = 75;
                 const def = getDefaultState();
                 if (!parsed.ui || parsed.ui.themeV !== 2) {
@@ -1047,12 +1082,10 @@
 
         function resetAllData() {
             const currentUi = { ...appState.ui };
-            const keepYears = appState.years;
-            const keepYearName = appState.currentYearName;
+            const keepFolders = appState.folders;
             appState = getDefaultState();
             appState.ui = currentUi;
-            appState.years = keepYears;
-            appState.currentYearName = keepYearName;
+            appState.folders = keepFolders;
             saveState();
             hydrateUI();
             showToast('Reset to default values');
@@ -1182,7 +1215,7 @@
         // NAVIGATION
         // =========================================================================
         function switchTab(tabName) {
-            if (tabName === 'folder' && !appState.years.some(y => y.id === appState.activeFolderId)) {
+            if (tabName === 'folder' && !appState.folders.some(y => y.id === appState.activeFolderId)) {
                 tabName = 'years';
             }
             appState.activeTab = tabName;
@@ -1213,7 +1246,7 @@
                 else b.removeAttribute('aria-current');
             });
 
-            if (tabName === 'years') renderYears();
+            if (tabName === 'years') renderAcademicRecords();
             if (tabName === 'folder') renderFolderView();
             renderSidebarFolders();
             window.scrollTo({ top: 0 });
@@ -1248,15 +1281,17 @@
             const semSelect = document.getElementById('pass-target-semester');
             const subSelect = document.getElementById('pass-target-subject');
             const itemSelect = document.getElementById('pass-target-item');
-            if (!semSelect || !subSelect || !itemSelect) return;
+            if (!subSelect || !itemSelect) return;
 
-            // Semester dropdown
-            semSelect.innerHTML = appState.semesters.map(sem =>
-                `<option value="${sem.id}">${escapeHtml(sem.name)}</option>`
-            ).join('');
+            // The semester picker is gone from the Score Calculator: resolve the workspace semester directly
             let selectedSem = appState.semesters.find(s => s.id === appState.passing.targetSemesterId) || appState.semesters[0] || null;
             appState.passing.targetSemesterId = selectedSem ? selectedSem.id : '';
-            if (selectedSem) semSelect.value = selectedSem.id;
+            if (semSelect) {
+                semSelect.innerHTML = appState.semesters.map(sem =>
+                    `<option value="${sem.id}">${escapeHtml(sem.name)}</option>`
+                ).join('');
+                if (selectedSem) semSelect.value = selectedSem.id;
+            }
 
             // Subject dropdown
             const subs = selectedSem ? selectedSem.subjects : [];
@@ -1284,7 +1319,7 @@
                 btn.classList.toggle('dark:text-slate-300', !isSelected);
             });
 
-            // Item dropdown based on Semester + Subject + Category
+            // Item dropdown based on Subject + Category
             const catSingular = activeCat === 'activities' ? 'Activity' : (activeCat === 'quizzes' ? 'Quiz' : 'Exam');
             if (!selectedSub) {
                 itemSelect.innerHTML = `<option value="">Add a subject first</option>`;
@@ -1307,7 +1342,7 @@
                 }
             }
 
-            refreshCustomSelect('pass-target-semester');
+            if (semSelect) refreshCustomSelect('pass-target-semester');
             refreshCustomSelect('pass-target-subject');
             refreshCustomSelect('pass-target-item');
         }
@@ -1435,36 +1470,54 @@
         }
 
         // =========================================================================
-        // 2. GRADE CALCULATOR (SEMESTERS, ACTIVITIES, QUIZZES, EXAMS)
+        // 2. GRADE CALCULATOR (SUBJECTS, ACTIVITIES, QUIZZES, EXAMS)
         // =========================================================================
-        function addSemester() {
-            const nextNum = appState.semesters.length + 1;
-            const newSem = createDefaultSemester(nextNum);
-            appState.semesters.push(newSem);
-            appState.open[newSem.id] = true;
-            saveState();
-            renderSemesters();
-            showToast(`Added Semester ${nextNum}`);
+        // The workspace is one flat subject list — semesters no longer exist in the UI
+        function primarySemester() {
+            if (!appState.semesters.length) appState.semesters.push(createDefaultSemester(1));
+            return appState.semesters[0];
         }
 
-        function removeSemester(semId) {
-            if (appState.semesters.length <= 1) {
-                showToast('At least 1 semester is required');
-                return;
-            }
-            appState.semesters = appState.semesters.filter(s => s.id !== semId);
-            saveState();
-            renderSemesters();
-            showToast('Semester removed');
+        function allWorkspaceSubjects() {
+            return appState.semesters.reduce((acc, sem) => acc.concat(sem.subjects || []), []);
         }
 
-        function updateSemesterName(semId, newName) {
-            const sem = appState.semesters.find(s => s.id === semId);
-            if (sem) {
-                sem.name = newName.trim() || 'Untitled Semester';
-                saveState();
-                syncPassingCategoryOptions();
-            }
+        function addWorkspaceSubject() {
+            addSubject(primarySemester().id);
+        }
+
+        // Re-render whichever view owns a subject: the workspace or an Academic Records folder
+        function rerenderSubjectView(subId) {
+            const found = findSubject(subId);
+            if (found && found.folder) renderFolderView();
+            else renderSemesters();
+        }
+
+        // Refresh the displayed grades of whichever view owns a subject
+        function refreshSubjectCalculations(subId) {
+            const found = findSubject(subId);
+            if (found && found.folder) updateFolderViewStats();
+            else updateSemesterCalculationsOnly();
+        }
+
+        function toggleSubjectDone(subId) {
+            const found = findSubject(subId);
+            if (!found) return;
+            found.sub.done = !found.sub.done;
+            // Finishing a workspace subject hides it from the Grade Calculator right away
+            if (found.sub.done && found.sem) appState.hideDone = true;
+            saveState();
+            rerenderSubjectView(subId);
+            showToast(found.sub.done
+                ? (found.sem ? `Marked ${found.sub.name} as finished — now hidden` : `Marked ${found.sub.name} as finished`)
+                : `${found.sub.name} is active again`);
+        }
+
+        // Hide the subjects the user marked as finished (Grade Calculator only)
+        function toggleHideDone() {
+            appState.hideDone = !appState.hideDone;
+            saveState();
+            renderSemesters();
         }
 
         function addSubject(semId) {
@@ -1483,6 +1536,13 @@
         function removeSubject(subId) {
             const found = findSubject(subId);
             if (!found) return;
+            if (found.folder) {
+                found.folder.subjects = found.folder.subjects.filter(s => s.id !== subId);
+                saveState();
+                renderFolderView();
+                showToast('Subject removed from folder');
+                return;
+            }
             found.sem.subjects = found.sem.subjects.filter(s => s.id !== subId);
             saveState();
             renderSemesters();
@@ -1496,6 +1556,15 @@
                 saveState();
                 syncPassingCategoryOptions();
             }
+        }
+
+        function updateSubjectUnits(subId, value) {
+            const found = findSubject(subId);
+            if (!found) return;
+            const u = parseFloat(value);
+            found.sub.units = isNaN(u) ? 3 : Math.max(0, u);
+            saveState();
+            refreshSubjectCalculations(subId); // the folder GWA is unit-weighted
         }
 
         function focusNameInput(inputId) {
@@ -1529,7 +1598,7 @@
                 if (c) c.weight = w;
             }
             saveState();
-            updateSemesterCalculationsOnly();
+            refreshSubjectCalculations(subId);
         }
 
         function addCustomCategory(subId) {
@@ -1539,12 +1608,12 @@
             found.sub.customCategories.push(cat);
             appState.open[subId] = true;
             saveState();
-            renderSemesters();
+            rerenderSubjectView(subId);
             const input = document.getElementById(`cat-name-${cat.id}`);
             if (input) { input.focus(); input.select(); }
         }
 
-        // Semester-level "Add Category": one subject adds directly, several subjects ask which one
+        // Workspace-level "Add Category": one subject adds directly, several subjects ask which one
         function addCategoryFromSemester(semId) {
             const sem = appState.semesters.find(s => s.id === semId);
             if (!sem || sem.subjects.length === 0) { showToast('Add a subject first'); return; }
@@ -1577,7 +1646,7 @@
             if (!found) return;
             found.sub.customCategories = found.sub.customCategories.filter(c => c.id !== catId);
             saveState();
-            renderSemesters();
+            rerenderSubjectView(subId);
             showToast('Category removed');
         }
 
@@ -1618,7 +1687,7 @@
                 total: 0
             });
             saveState();
-            renderSemesters();
+            rerenderSubjectView(subId);
         }
 
         function removeAssessmentItem(subId, category, itemId) {
@@ -1629,7 +1698,7 @@
             const idx = items.findIndex(item => item.id === itemId);
             if (idx > -1) items.splice(idx, 1);
             saveState();
-            renderSemesters();
+            rerenderSubjectView(subId);
         }
 
         function updateAssessmentItem(subId, category, itemId, field, value) {
@@ -1644,7 +1713,7 @@
                 item[field] = parseFloat(value) || 0;
             }
             saveState();
-            updateSemesterCalculationsOnly();
+            refreshSubjectCalculations(subId);
         }
 
         function computeCategoryStats(items) {
@@ -1689,6 +1758,35 @@
             return { actStats, quizStats, examStats, customStats, totalWeight, hasData, finalGrade };
         }
 
+        // Raw percentage → numerical rating (school conversion table — edit here if your scale differs)
+        const RATING_TABLE = [
+            [97.75, 100, 1.00],
+            [93.25, 97.74, 1.25],
+            [88.75, 93.24, 1.50],
+            [84.25, 88.74, 1.75],
+            [79.75, 84.24, 2.00],
+            [75.25, 79.74, 2.25],
+            [70.75, 75.24, 2.50],
+            [66.25, 70.74, 2.75],
+            [60.00, 66.24, 3.00],
+            [52.00, 59.99, 3.25],
+            [44.00, 51.99, 3.50],
+            [36.00, 43.99, 3.75],
+            [28.00, 35.99, 4.00],
+            [0, 27.99, 5.00]
+        ];
+
+        function pctToRating(pct) {
+            const p = Number(pct);
+            if (!isFinite(p)) return null;
+            if (p >= 100) return 1.00;
+            if (p <= 0) return 5.00;
+            for (const [min, , rating] of RATING_TABLE) {
+                if (p >= min) return rating; // rows are sorted high → low, so tiny gaps round down
+            }
+            return 5.00;
+        }
+
         // Semester grade = average of its subjects that already have scores
         function computeSemesterGrade(sem) {
             const results = sem.subjects.map(computeSubjectGrade);
@@ -1699,11 +1797,43 @@
             return { finalGrade, gradedCount: graded.length, totalCount: sem.subjects.length };
         }
 
+        function updateSubjectDom(sub) {
+            const res = computeSubjectGrade(sub);
+
+            const subGradeEl = document.getElementById(`sub-final-${sub.id}`);
+            if (subGradeEl) subGradeEl.textContent = `${res.finalGrade.toFixed(2)}%`;
+
+            const ratingEl = document.getElementById(`sub-rating-${sub.id}`);
+            if (ratingEl) ratingEl.textContent = res.hasData ? pctToRating(res.finalGrade).toFixed(2) : '–';
+
+            const actPctEl = document.getElementById(`sub-act-pct-${sub.id}`);
+            if (actPctEl) actPctEl.textContent = `${res.actStats.pct.toFixed(1)}% (${res.actStats.earned}/${res.actStats.max})`;
+
+            const quizPctEl = document.getElementById(`sub-quiz-pct-${sub.id}`);
+            if (quizPctEl) quizPctEl.textContent = `${res.quizStats.pct.toFixed(1)}% (${res.quizStats.earned}/${res.quizStats.max})`;
+
+            const examPctEl = document.getElementById(`sub-exam-pct-${sub.id}`);
+            if (examPctEl) examPctEl.textContent = `${res.examStats.pct.toFixed(1)}% (${res.examStats.earned}/${res.examStats.max})`;
+
+            res.customStats.forEach(({ cat, stats }) => {
+                const el = document.getElementById(`sub-cpct-${cat.id}`);
+                if (el) el.textContent = `${stats.pct.toFixed(1)}% (${stats.earned}/${stats.max})`;
+            });
+
+            const weightWarnEl = document.getElementById(`sub-weight-warn-${sub.id}`);
+            if (weightWarnEl) {
+                if (Math.abs(res.totalWeight - 100) > 0.01) {
+                    weightWarnEl.classList.remove('hidden');
+                    weightWarnEl.textContent = `Total weight is ${res.totalWeight}% (should be 100%)`;
+                } else {
+                    weightWarnEl.classList.add('hidden');
+                }
+            }
+        }
+
         function updateSemesterCalculationsOnly() {
-            let sumGrades = 0;
             appState.semesters.forEach(sem => {
                 const semRes = computeSemesterGrade(sem);
-                sumGrades += semRes.finalGrade;
 
                 const gradeEl = document.getElementById(`sem-final-${sem.id}`);
                 if (gradeEl) gradeEl.textContent = `${semRes.finalGrade.toFixed(2)}%`;
@@ -1711,43 +1841,22 @@
                 const countEl = document.getElementById(`sem-count-${sem.id}`);
                 if (countEl) countEl.textContent = `${semRes.gradedCount} of ${semRes.totalCount} subject${semRes.totalCount === 1 ? '' : 's'} graded`;
 
-                sem.subjects.forEach(sub => {
-                    const res = computeSubjectGrade(sub);
-
-                    const subGradeEl = document.getElementById(`sub-final-${sub.id}`);
-                    if (subGradeEl) subGradeEl.textContent = `${res.finalGrade.toFixed(2)}%`;
-
-                    const actPctEl = document.getElementById(`sub-act-pct-${sub.id}`);
-                    if (actPctEl) actPctEl.textContent = `${res.actStats.pct.toFixed(1)}% (${res.actStats.earned}/${res.actStats.max})`;
-
-                    const quizPctEl = document.getElementById(`sub-quiz-pct-${sub.id}`);
-                    if (quizPctEl) quizPctEl.textContent = `${res.quizStats.pct.toFixed(1)}% (${res.quizStats.earned}/${res.quizStats.max})`;
-
-                    const examPctEl = document.getElementById(`sub-exam-pct-${sub.id}`);
-                    if (examPctEl) examPctEl.textContent = `${res.examStats.pct.toFixed(1)}% (${res.examStats.earned}/${res.examStats.max})`;
-
-                    res.customStats.forEach(({ cat, stats }) => {
-                        const el = document.getElementById(`sub-cpct-${cat.id}`);
-                        if (el) el.textContent = `${stats.pct.toFixed(1)}% (${stats.earned}/${stats.max})`;
-                    });
-
-                    const weightWarnEl = document.getElementById(`sub-weight-warn-${sub.id}`);
-                    if (weightWarnEl) {
-                        if (Math.abs(res.totalWeight - 100) > 0.01) {
-                            weightWarnEl.classList.remove('hidden');
-                            weightWarnEl.textContent = `Total weight is ${res.totalWeight}% (should be 100%)`;
-                        } else {
-                            weightWarnEl.classList.add('hidden');
-                        }
-                    }
-                });
+                sem.subjects.forEach(updateSubjectDom);
             });
 
-            const count = appState.semesters.length;
-            const cumAvg = count > 0 ? sumGrades / count : 0;
-            document.getElementById('total-semesters-count').textContent = count;
-            document.getElementById('cumulative-semester-grade').textContent = `${cumAvg.toFixed(2)}%`;
             syncPassingCategoryOptions();
+        }
+
+        // Same live refresh, but for the saved subjects shown inside an Academic Record folder
+        function updateFolderViewStats() {
+            const y = appState.folders.find(f => f.id === appState.activeFolderId);
+            if (!y) return;
+            (y.subjects || []).forEach(updateSubjectDom);
+            const statsEl = document.getElementById('folder-stats');
+            if (statsEl) {
+                const sum = summarizeYear(y.semesters || [], y.gwa, y.subjects);
+                statsEl.innerHTML = yearStatsInner(sum, false, ['Saved', fmtDate(y.savedAt)]);
+            }
         }
 
         function renderCategoryColumn(subId, category, title, iconClass, badgeColor, items, weightVal, customCat = null) {
@@ -1848,13 +1957,14 @@
             const sem = appState.semesters.find(s => s.id === id);
             if (sem) return isSemesterOpen(sem);
             const found = findSubject(id);
-            return found ? isSubjectOpen(found.sem, found.sub) : false;
+            if (!found) return false;
+            return isSubjectOpen(found.sem || { subjects: found.folder.subjects || [] }, found.sub);
         }
 
         function toggleSection(id) {
             appState.open[id] = !isOpenById(id);
             saveState();
-            renderSemesters();
+            rerenderSubjectView(id);
         }
 
         function headerClick(e, id) {
@@ -1870,16 +1980,17 @@
             saveState();
             renderSemesters();
         }
-
-        function renderSubjectCard(sem, sub, sIdx) {
+        function renderSubjectCard(sem, sub, sIdx, opts) {
             const open = isSubjectOpen(sem, sub);
+            const showDoneToggle = !opts || opts.showDoneToggle !== false;
+            const done = showDoneToggle && !!sub.done;
             return `
-                <div class="sub-card bg-slate-50/80 dark:bg-[#10162a] rounded-2xl border border-slate-200/80 dark:border-slate-700/50 p-3 sm:p-4 compact-pad space-y-4">
+                <div class="sub-card bg-slate-50/80 dark:bg-[#10162a] rounded-2xl border ${done ? 'border-emerald-300 dark:border-emerald-500/40 opacity-75' : 'border-slate-200/80 dark:border-slate-700/50'} p-3 sm:p-4 compact-pad space-y-4 transition">
                     <!-- Subject Header (tap to expand / collapse) -->
                     <div onclick="headerClick(event, '${sub.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
                             <button type="button" data-toggle class="p-2.5 rounded-lg text-slate-500 dark:text-brand-300 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" aria-expanded="${open}" aria-label="Toggle subject"><i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 ${open ? '' : '-rotate-90'}"></i></button>
-                            <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center shrink-0 text-sm">
+                            <div class="w-9 h-9 rounded-xl ${done ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-300' : 'bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300'} flex items-center justify-center shrink-0 text-sm">
                                 <i class="fa-solid fa-book-open"></i>
                             </div>
                             <div class="flex-1 min-w-0">
@@ -1889,15 +2000,32 @@
                                         class="font-bold text-base text-slate-800 dark:text-slate-200 bg-transparent hover:bg-white dark:hover:bg-brand-500/10 focus:bg-white dark:focus:bg-[#1e2538] px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-brand-400 outline-none w-full max-w-xs transition"
                                         title="Click to edit subject name">
                                     <button type="button" onclick="focusNameInput('sub-name-${sub.id}')" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" title="Rename subject" aria-label="Rename subject"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    ${done ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 shrink-0"><i class="fa-solid fa-circle-check"></i> Finished</span>` : ''}
                                 </div>
                                 <p id="sub-weight-warn-${sub.id}" class="hidden text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5"></p>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-3 pl-10 sm:pl-0">
-                            <div class="text-left sm:text-right">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subject Grade</div>
-                                <div id="sub-final-${sub.id}" class="text-xl font-extrabold text-brand-600 dark:text-brand-300">0.00%</div>
+                        <div class="flex items-center gap-2 flex-wrap sm:justify-end">
+                            <!-- [Unit] [Subject Grade] [Numerical Rating] in one compact row -->
+                            <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700" title="Credit units (used for the folder GWA)">
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Unit</span>
+                                <input type="number" value="${typeof sub.units === 'number' && isFinite(sub.units) ? sub.units : 3}" min="0" step="any"
+                                    oninput="updateSubjectUnits('${sub.id}', this.value)"
+                                    class="w-8 px-0.5 py-0 text-center text-xs font-extrabold bg-transparent border-0 outline-none text-brand-600 dark:text-brand-300 rounded">
                             </div>
+                            <div class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-center" title="Subject grade">
+                                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none">Subject Grade</div>
+                                <div id="sub-final-${sub.id}" class="text-sm font-extrabold text-brand-600 dark:text-brand-300 leading-tight">0.00%</div>
+                            </div>
+                            <div class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-center" title="Converted numerical rating">
+                                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none">Numerical Rating</div>
+                                <div id="sub-rating-${sub.id}" class="text-sm font-extrabold text-brand-600 dark:text-brand-300 leading-tight">–</div>
+                            </div>
+                            ${showDoneToggle ? `<button type="button" onclick="toggleSubjectDone('${sub.id}')"
+                                class="p-2 rounded-xl transition cursor-pointer ${done ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40' : 'text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'}"
+                                title="${done ? 'Mark as not finished' : 'Mark as finished'}" aria-label="Toggle finished">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </button>` : ''}
                             <button onclick="removeSubject('${sub.id}')" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete Subject" aria-label="Delete subject">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
@@ -1918,71 +2046,62 @@
 
         function renderSemesters() {
             const container = document.getElementById('semesters-container');
-            container.innerHTML = appState.semesters.map((sem, idx) => {
-                const open = isSemesterOpen(sem);
-                const subjectsHtml = sem.subjects.length === 0
-                    ? `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-[#1e2538]/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/60">No subjects yet. Add one below.</div>`
-                    : sem.subjects.map((sub, sIdx) => renderSubjectCard(sem, sub, sIdx)).join('');
-                return `
-                    <div class="sem-wrap bg-slate-100/70 dark:bg-[#0f1424] dark:backdrop-blur-md rounded-3xl border border-slate-200/90 dark:border-slate-700/60 p-3 sm:p-6 compact-pad space-y-5 shadow-xs">
-                        <!-- Semester Header (tap to expand / collapse) -->
-                        <div onclick="headerClick(event, '${sem.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#141a2b] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 cursor-pointer">
-                            <div class="flex items-center gap-2 flex-1 min-w-0">
-                                <button type="button" data-toggle class="p-2.5 rounded-lg text-slate-500 dark:text-brand-300 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" aria-expanded="${open}" aria-label="Toggle semester"><i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 ${open ? '' : '-rotate-90'}"></i></button>
-                                <div class="w-10 h-10 rounded-xl grad-bg text-white font-extrabold flex items-center justify-center shrink-0 text-sm shadow-xs">
-                                    S${idx + 1}
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-1">
-                                        <input type="text" id="sem-name-${sem.id}" value="${escapeHtml(sem.name)}"
-                                            oninput="updateSemesterName('${sem.id}', this.value)"
-                                            class="font-extrabold text-lg text-slate-800 dark:text-slate-200 bg-transparent hover:bg-slate-50 dark:hover:bg-brand-500/10 focus:bg-slate-50 dark:focus:bg-[#1e2538] px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-brand-400 outline-none w-full max-w-xs transition"
-                                            title="Click to edit semester name">
-                                        <button type="button" onclick="focusNameInput('sem-name-${sem.id}')" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" title="Rename semester" aria-label="Rename semester"><i class="fa-solid fa-pen text-xs"></i></button>
-                                    </div>
-                                    <p id="sem-count-${sem.id}" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
-                                </div>
-                            </div>
+            const sem = primarySemester();
+            const subs = sem.subjects;
+            const doneCount = subs.filter(s => s.done).length;
+            const visible = appState.hideDone ? subs.filter(s => !s.done) : subs;
+            const subjectsHtml = subs.length === 0
+                ? `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-[#1e2538]/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/60">No subjects yet. Add one below.</div>`
+                : (visible.length === 0
+                    ? `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-[#1e2538]/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/60 space-y-3">
+                        <p>All ${doneCount} finished subject${doneCount === 1 ? '' : 's'} ${doneCount === 1 ? 'is' : 'are'} hidden.</p>
+                        <button onclick="toggleHideDone()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition cursor-pointer">Show finished</button>
+                    </div>`
+                    : visible.map((sub, sIdx) => renderSubjectCard(sem, sub, sIdx)).join(''));
 
-                            <div class="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-700/50">
-                                <div class="text-left sm:text-right">
-                                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semester Grade</div>
-                                    <div id="sem-final-${sem.id}" class="text-2xl sm:text-3xl font-extrabold text-brand-600 dark:text-brand-300">0.00%</div>
-                                </div>
-                                ${appState.semesters.length > 1 ? `
-                                    <button onclick="removeSemester('${sem.id}')" class="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Delete Semester" aria-label="Delete semester">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                ` : ''}
-                            </div>
+            // "Hide finished" toggle state
+            const hideBtn = document.getElementById('hide-done-btn');
+            if (hideBtn) {
+                const active = appState.hideDone && doneCount > 0;
+                hideBtn.disabled = doneCount === 0;
+                hideBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${appState.hideDone ? 'Show' : 'Hide'} finished${doneCount ? ` (${doneCount})` : ''}`;
+                hideBtn.classList.toggle('border-emerald-400', active);
+                hideBtn.classList.toggle('dark:border-emerald-500', active);
+                hideBtn.classList.toggle('text-emerald-700', active);
+                hideBtn.classList.toggle('dark:text-emerald-300', active);
+                hideBtn.classList.toggle('bg-emerald-50', active);
+                hideBtn.classList.toggle('dark:bg-emerald-950/40', active);
+            }
+
+
+            container.innerHTML = `
+                <!-- Subjects (flat — no semester wrapper) -->
+                <div class="space-y-4">
+                    ${subjectsHtml}
+                </div>
+
+                <!-- Add Subject + Add Category + Save Subject -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+                    <button onclick="addWorkspaceSubject()"
+                        class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Add Subject
+                    </button>
+                    <div class="relative">
+                        <button id="addcat-btn-${sem.id}" onclick="addCategoryFromSemester('${sem.id}')" ${subs.length === 0 ? 'disabled title="Add a subject first"' : ''}
+                            class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Add Category
+                        </button>
+                        <div id="addcat-menu-${sem.id}" class="cat-menu hidden absolute bottom-full left-0 mb-2 z-30 w-64 max-w-[85vw] max-h-60 overflow-auto p-1.5 rounded-xl bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 shadow-xl shadow-black/20">
+                            <p class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Add category to</p>
+                            ${subs.map(sub => `<button type="button" onclick="pickCategorySubject('${sub.id}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-500/15 transition cursor-pointer truncate">${escapeHtml(sub.name)}</button>`).join('')}
                         </div>
-
-                        ${open ? `
-                        <!-- Subjects -->
-                        <div class="space-y-4">
-                            ${subjectsHtml}
-                        </div>
-
-                        <!-- Add Subject + Add Category, side by side -->
-                        <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                            <button onclick="addSubject('${sem.id}')"
-                                class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-plus"></i> Add Subject
-                            </button>
-                            <div class="relative">
-                                <button id="addcat-btn-${sem.id}" onclick="addCategoryFromSemester('${sem.id}')" ${sem.subjects.length === 0 ? 'disabled title="Add a subject first"' : ''}
-                                    class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
-                                    <i class="fa-solid fa-plus"></i> Add Category
-                                </button>
-                                <div id="addcat-menu-${sem.id}" class="cat-menu hidden absolute bottom-full right-0 mb-2 z-30 w-64 max-w-[85vw] max-h-60 overflow-auto p-1.5 rounded-xl bg-white dark:bg-[#141a2b] border border-slate-200 dark:border-slate-700 shadow-xl shadow-black/20">
-                                    <p class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Add category to</p>
-                                    ${sem.subjects.map(sub => `<button type="button" onclick="pickCategorySubject('${sub.id}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-500/15 transition cursor-pointer truncate">${escapeHtml(sub.name)}</button>`).join('')}
-                                </div>
-                            </div>
-                        </div>` : ''}
                     </div>
-                `;
-            }).join('');
+                    <button onclick="requestSaveSubject()" ${subs.length === 0 ? 'disabled title="Add a subject first"' : ''}
+                        class="w-full py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Subject
+                    </button>
+                </div>
+            `;
 
             updateSemesterCalculationsOnly();
         }
@@ -2138,17 +2257,9 @@
         }
 
         // =========================================================================
-        // 4. ACADEMIC YEAR FOLDERS
+        // 4. ACADEMIC RECORDS
         // =========================================================================
         const clone = obj => JSON.parse(JSON.stringify(obj));
-
-        function nextYearName(name) {
-            const m = String(name).match(/(\d{4})(\D+)(\d{4})/);
-            if (m) return String(name).replace(m[0], `${+m[1] + 1}${m[2]}${+m[3] + 1}`);
-            const n = String(name).match(/(\d+)\s*$/);
-            if (n) return String(name).replace(/(\d+)\s*$/, String(+n[1] + 1));
-            return `${name} (next)`;
-        }
 
         function gwaOf(subjects, useUnits) {
             let tw = 0, tu = 0, n = 0, sum = 0;
@@ -2164,13 +2275,34 @@
             return useUnits ? tw / tu : sum / n;
         }
 
-        function summarizeYear(semesters, gwa) {
+        // Folder GWA = unit-weighted average of the numerical ratings of its saved subjects
+        function folderGwaOf(subjects) {
+            let tw = 0, tu = 0;
+            (subjects || []).forEach(sub => {
+                const r = computeSubjectGrade(sub);
+                if (!r.hasData) return;
+                const rating = pctToRating(r.finalGrade);
+                const u = (typeof sub.units === 'number' && isFinite(sub.units) && sub.units > 0) ? sub.units : 3;
+                tw += rating * u;
+                tu += u;
+            });
+            return tu > 0 ? tw / tu : null;
+        }
+
+        function summarizeYear(semesters, gwa, savedSubjects) {
             const grades = semesters.map(s => computeSemesterGrade(s).finalGrade);
+            const saved = savedSubjects || [];
+            saved.forEach(sub => {
+                const r = computeSubjectGrade(sub);
+                if (r.hasData) grades.push(r.finalGrade);
+            });
+            const gwaObj = gwa || { subjects: [], useUnits: true };
+            const savedGwa = saved.length ? folderGwaOf(saved) : null;
             return {
                 cumulative: grades.length ? grades.reduce((a, b) => a + b, 0) / grades.length : 0,
                 semesterCount: semesters.length,
-                subjectCount: semesters.reduce((n, s) => n + s.subjects.length, 0),
-                gwa: gwaOf(gwa.subjects, gwa.useUnits)
+                subjectCount: semesters.reduce((n, s) => n + s.subjects.length, 0) + saved.length,
+                gwa: savedGwa != null ? savedGwa : gwaOf(gwaObj.subjects || [], gwaObj.useUnits)
             };
         }
 
@@ -2186,37 +2318,44 @@
             return `<div class="rounded-xl ${box} px-3 py-2.5"><div class="text-[10px] font-bold uppercase tracking-wider ${lab}">${label}</div><div class="text-lg font-extrabold ${val} leading-tight">${value}</div></div>`;
         }
 
-        function yearStatsHtml(sum, onDark) {
-            return `<div class="grid grid-cols-2 gap-2">
+        function yearStatsInner(sum, onDark, fourth) {
+            const fourthBox = fourth ? statBox(fourth[0], fourth[1], onDark) : statBox('Folders', appState.folders.length, onDark);
+            return `
                 ${statBox('Cumulative', sum.cumulative.toFixed(2) + '%', onDark)}
                 ${statBox('GWA', sum.gwa == null ? '–' : sum.gwa.toFixed(2), onDark)}
-                ${statBox('Semesters', sum.semesterCount, onDark)}
                 ${statBox('Subjects', sum.subjectCount, onDark)}
-            </div>`;
+                ${fourthBox}`;
         }
 
-        function renderYears() {
+        function yearStatsHtml(sum, onDark, fourth, wrapId) {
+            return `<div${wrapId ? ` id="${wrapId}"` : ''} class="grid grid-cols-2 gap-2">${yearStatsInner(sum, onDark, fourth)}</div>`;
+        }
+
+        function renderAcademicRecords() {
             const grid = document.getElementById('years-grid');
             if (!grid) return;
-            const cur = summarizeYear(appState.semesters, appState.gwa);
-            const currentCard = `
-                <div class="hero folder-card is-current rounded-2xl rounded-tl-md bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 dark:from-brand-600 dark:via-brand-800 dark:to-[#141a2b] text-white p-4 space-y-3 shadow-lg shadow-brand-600/20">
+
+            const savedCount = appState.folders.reduce((n, f) => n + ((f.subjects || []).length), 0);
+            const folderCount = appState.folders.length;
+            // The main folder (renameable) sits underneath the page title, above the sub-folders
+            const mainFolder = `
+                <div class="folder-card md:col-span-2 xl:col-span-3 rounded-2xl rounded-tl-md bg-white dark:bg-[#141a2b] border border-slate-200/80 dark:border-slate-700/60 p-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-folder-open"></i></div>
+                        <div class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-folder-open"></i></div>
                         <div class="flex-1 min-w-0">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-100 dark:text-slate-300">Current year</span>
                             <div class="flex items-center gap-1">
-                                <input type="text" id="cur-year-name" value="${escapeHtml(appState.currentYearName)}" oninput="renameCurrentYear(this.value)"
-                                    class="font-extrabold text-lg text-white bg-transparent hover:bg-white/10 focus:bg-white/10 px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-white/40 outline-none w-full transition" title="Click to rename">
-                                <button type="button" onclick="focusNameInput('cur-year-name')" class="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0" title="Rename" aria-label="Rename current year"><i class="fa-solid fa-pen text-xs"></i></button>
+                                <input type="text" id="records-name" value="${escapeHtml(appState.recordsName)}" oninput="renameRecords(this.value)"
+                                    class="font-extrabold text-lg text-slate-800 dark:text-slate-200 bg-transparent hover:bg-slate-50 dark:hover:bg-brand-500/10 focus:bg-white dark:focus:bg-[#1e2538] px-2 py-0.5 -ml-2 rounded-lg border border-transparent focus:border-brand-400 outline-none w-full max-w-sm transition"
+                                    title="Click to rename this folder">
+                                <button type="button" onclick="focusNameInput('records-name')" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-brand-500/15 transition cursor-pointer shrink-0" title="Rename folder" aria-label="Rename folder"><i class="fa-solid fa-pen text-xs"></i></button>
                             </div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Main folder · ${folderCount} folder${folderCount === 1 ? '' : 's'} · ${savedCount} saved subject${savedCount === 1 ? '' : 's'}</div>
                         </div>
                     </div>
-                    ${yearStatsHtml(cur, true)}
                 </div>`;
 
-            const archived = appState.years.map(y => {
-                const sum = summarizeYear(y.semesters, y.gwa);
+            const folderCards = appState.folders.map(y => {
+                const sum = summarizeYear(y.semesters || [], y.gwa, y.subjects);
                 return `
                 <button type="button" onclick="openFolder('${y.id}')" class="folder-card text-left w-full rounded-2xl rounded-tl-md bg-white dark:bg-[#141a2b] border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3 hover:-translate-y-0.5 hover:shadow-lg dark:hover:border-brand-500/60 transition cursor-pointer">
                     <div class="flex items-center gap-3">
@@ -2227,16 +2366,20 @@
                         </div>
                         <i class="fa-solid fa-chevron-right text-slate-300 dark:text-slate-500"></i>
                     </div>
-                    ${yearStatsHtml(sum, false)}
+                    ${yearStatsHtml(sum, false, ['Saved', fmtDate(y.savedAt)])}
                 </button>`;
             }).join('');
 
-            const empty = appState.years.length === 0 ? `
+            const empty = appState.folders.length === 0 ? `
                 <div class="folder-card rounded-2xl rounded-tl-md border-2 border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500 dark:text-slate-400 flex flex-col items-center justify-center gap-2 min-h-[11rem]">
                     <i class="fa-solid fa-folder text-2xl"></i>
-                    <p>Saved years show up here as folders.</p>
+                    <p>Saved subjects show up here as folders.</p>
+                    <button onclick="openNewFolderModal()" class="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-folder-plus"></i> New Folder</button>
                 </div>` : '';
-            grid.innerHTML = currentCard + archived + empty;
+            grid.innerHTML = mainFolder + folderCards + empty;
+
+            const nameInput = document.getElementById('records-name');
+            if (nameInput && document.activeElement !== nameInput) nameInput.value = appState.recordsName;
         }
 
         function renderSidebarFolders() {
@@ -2245,22 +2388,19 @@
             const rowCls = 'w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer text-left';
             const idle = 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-brand-500/10 hover:text-slate-900 dark:hover:text-slate-100';
             const on = 'bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-slate-200';
-            const curRow = `<button onclick="switchTab('grade')" class="${rowCls} ${idle}"><i class="fa-solid fa-folder-open text-brand-500 dark:text-brand-300"></i><span class="truncate flex-1">${escapeHtml(appState.currentYearName)}</span><span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-100 dark:bg-brand-500/25 text-brand-700 dark:text-slate-200">NOW</span></button>`;
-            const rows = appState.years.map(y => {
-                const sum = summarizeYear(y.semesters, y.gwa);
-                const badge = sum.gwa != null ? `GWA ${sum.gwa.toFixed(2)}` : `${sum.cumulative.toFixed(0)}%`;
+            const rows = appState.folders.map(y => {
+                const sum = summarizeYear(y.semesters || [], y.gwa, y.subjects);
+                const badge = sum.gwa != null ? `GWA ${sum.gwa.toFixed(2)}` : `${sum.subjectCount} Subject${sum.subjectCount === 1 ? '' : 's'}`;
                 const active = appState.activeTab === 'folder' && appState.activeFolderId === y.id;
                 return `<button onclick="openFolder('${y.id}')" class="${rowCls} ${active ? on : idle}"><i class="fa-solid fa-folder text-brand-500 dark:text-brand-300"></i><span class="truncate flex-1">${escapeHtml(y.name)}</span><span class="text-[10px] font-bold opacity-70 shrink-0">${badge}</span></button>`;
             }).join('');
-            el.innerHTML = curRow + rows;
+            el.innerHTML = rows;
+            const label = document.getElementById('nav-records-label');
+            if (label) label.textContent = appState.recordsName;
+            const navLabel = document.getElementById('nav-years-label');
+            if (navLabel) navLabel.textContent = appState.recordsName;
             const sub = document.getElementById('nav-years-sub');
-            if (sub) sub.textContent = appState.years.length ? `${appState.years.length} saved folder${appState.years.length === 1 ? '' : 's'}` : 'Saved grades by year';
-        }
-
-        function renameCurrentYear(value) {
-            appState.currentYearName = value.trim() || defaultYearName();
-            saveState();
-            renderSidebarFolders();
+            if (sub) sub.textContent = appState.folders.length ? `${appState.folders.length} folder${appState.folders.length === 1 ? '' : 's'}` : 'Saved subjects by folder';
         }
 
         function openFolder(id) {
@@ -2269,21 +2409,37 @@
         }
 
         function renameFolder(id, value) {
-            const y = appState.years.find(f => f.id === id);
+            const y = appState.folders.find(f => f.id === id);
             if (!y) return;
-            y.name = value.trim() || 'Untitled Year';
+            y.name = value.trim() || 'Untitled Folder';
             saveState();
             renderSidebarFolders();
         }
 
         function renderFolderView() {
-            const y = appState.years.find(f => f.id === appState.activeFolderId);
+            const y = appState.folders.find(f => f.id === appState.activeFolderId);
             const box = document.getElementById('folder-view');
             if (!y || !box) return;
-            const sum = summarizeYear(y.semesters, y.gwa);
+            const sum = summarizeYear(y.semesters || [], y.gwa, y.subjects);
             const cat = (l, st) => st.max > 0 ? `${l} ${st.pct.toFixed(0)}%` : `${l} –`;
 
-            const semHtml = y.semesters.map((sem, i) => {
+            // Subjects saved from the Grade Calculator (Academic Records folders)
+            const pseudoSem = { id: y.id, subjects: y.subjects || [] };
+            const savedHtml = (y.subjects || []).length ? `
+                <div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <h4 class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-floppy-disk text-brand-500 dark:text-brand-300"></i> Saved Subjects</h4>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-500/25 text-brand-700 dark:text-slate-200">${y.subjects.length}</span>
+                    </div>
+                    <div class="space-y-4">
+                        ${y.subjects.map((sub, i) => renderSubjectCard(pseudoSem, sub, i, { showDoneToggle: false })).join('')}
+                    </div>
+                </div>` : `
+                <div class="bg-white dark:bg-[#141a2b] rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700/70 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                    No saved subjects in this folder yet. Use <strong>Save Subject</strong> in the Grade Calculator to put one here.
+                </div>`;
+
+            const semHtml = (y.semesters || []).map((sem, i) => {
                 const res = computeSemesterGrade(sem);
                 const subs = sem.subjects.length ? sem.subjects.map(sub => {
                     const r = computeSubjectGrade(sub);
@@ -2294,7 +2450,7 @@
                         </div>
                         <div class="text-base font-extrabold text-brand-600 dark:text-brand-300 shrink-0">${r.hasData ? r.finalGrade.toFixed(2) + '%' : '–'}</div>
                     </div>`;
-                }).join('') : `<p class="text-xs text-slate-500 dark:text-slate-400 px-1">No subjects in this semester.</p>`;
+                }).join('') : `<p class="text-xs text-slate-500 dark:text-slate-400 px-1">No subjects in this record.</p>`;
                 return `<div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 min-w-0">
@@ -2307,22 +2463,22 @@
                 </div>`;
             }).join('');
 
-            const gSubs = y.gwa.subjects.filter(s => s.name || s.grade !== '');
+            const gSubs = (y.gwa && y.gwa.subjects ? y.gwa.subjects : []).filter(s => s.name || s.grade !== '');
             const gwaRows = gSubs.map(s => `<div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#1e2538]/60 text-sm">
                     <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(s.name || 'Subject')}</span>
                     <span class="text-slate-500 dark:text-slate-400 shrink-0">${y.gwa.useUnits ? `${s.units === '' ? '–' : s.units} u · ` : ''}<strong class="text-brand-600 dark:text-brand-300">${s.grade === '' ? '–' : s.grade}</strong></span>
                 </div>`).join('');
-            const gwaHtml = `<div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
+            const gwaHtml = gSubs.length ? `<div class="bg-white dark:bg-[#141a2b] rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
                     <div class="flex items-center justify-between gap-3">
                         <h4 class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><i class="fa-solid fa-award text-amber-500"></i> GWA Subjects</h4>
                         <div class="text-xl font-extrabold text-brand-600 dark:text-brand-300">${sum.gwa == null ? '–' : sum.gwa.toFixed(2)}</div>
                     </div>
-                    <div class="space-y-1.5">${gwaRows || '<p class="text-xs text-slate-500 dark:text-slate-400">No GWA subjects saved.</p>'}</div>
-                </div>`;
+                    <div class="space-y-1.5">${gwaRows}</div>
+                </div>` : '';
 
             box.innerHTML = `
                 <div class="space-y-5">
-                    <button onclick="switchTab('years')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 transition cursor-pointer"><i class="fa-solid fa-arrow-left"></i> All folders</button>
+                    <button onclick="switchTab('years')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-slate-100 transition cursor-pointer"><i class="fa-solid fa-arrow-left"></i> Academic Records</button>
 
                     <div class="folder-card mt-4 rounded-2xl rounded-tl-md bg-white dark:bg-[#141a2b] border border-slate-200/80 dark:border-slate-700/60 p-4 sm:p-5 space-y-4">
                         <div class="flex items-center gap-3">
@@ -2336,7 +2492,7 @@
                                 <div class="text-xs text-slate-500 dark:text-slate-400">Saved ${fmtDate(y.savedAt)}</div>
                             </div>
                         </div>
-                        ${yearStatsHtml(sum, false)}
+                        ${yearStatsHtml(sum, false, ['Saved', fmtDate(y.savedAt)], 'folder-stats')}
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <button onclick="askFolderAction('restore')" class="py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-rotate-left"></i> Restore</button>
                             <button onclick="askFolderAction('delete')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-300 transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-trash-can"></i> Delete</button>
@@ -2344,22 +2500,28 @@
                         <div id="folder-confirm" class="hidden p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/40 space-y-2.5"></div>
                     </div>
 
-                    <div class="space-y-4">${semHtml}${gwaHtml}</div>
+                    <div class="space-y-4">${savedHtml}${semHtml}${gwaHtml}</div>
                 </div>`;
+
+            // Fill in the real grades/ratings right away (cards are rendered with placeholders)
+            updateFolderViewStats();
         }
 
         function askFolderAction(kind) {
-            const y = appState.years.find(f => f.id === appState.activeFolderId);
+            const y = appState.folders.find(f => f.id === appState.activeFolderId);
             const box = document.getElementById('folder-confirm');
             if (!y || !box) return;
             box.dataset.kind = kind;
+            const hasSaved = (y.subjects || []).length > 0;
             const msg = kind === 'restore'
-                ? `<strong>Restore “${escapeHtml(y.name)}”?</strong> This replaces your current semesters and GWA subjects with this folder’s copy. Save your current year to a folder first if you want to keep it.`
-                : `<strong>Delete “${escapeHtml(y.name)}”?</strong> This folder and its saved grades will be permanently removed.`;
+                ? (hasSaved
+                    ? `<strong>Add the subjects of “${escapeHtml(y.name)}” back?</strong> They are copied into your Grade Calculator workspace. The folder keeps its copy.`
+                    : `<strong>Restore “${escapeHtml(y.name)}”?</strong> This replaces your current workspace and GWA subjects with this folder’s copy. Save your current work to a folder first if you want to keep it.`)
+                : `<strong>Delete “${escapeHtml(y.name)}”?</strong> This folder and its saved subjects will be permanently removed.`;
             box.innerHTML = `<p class="text-xs text-rose-800 dark:text-rose-200 leading-relaxed">${msg}</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="cancelFolderAction()" class="py-2 rounded-xl bg-white dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
-                    <button onclick="confirmFolderAction()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">${kind === 'restore' ? 'Yes, Restore' : 'Yes, Delete'}</button>
+                    <button onclick="confirmFolderAction()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">${kind === 'restore' ? (hasSaved ? 'Yes, Add Back' : 'Yes, Restore') : 'Yes, Delete'}</button>
                 </div>`;
             box.classList.remove('hidden');
         }
@@ -2378,12 +2540,18 @@
 
         function confirmFolderAction() {
             const box = document.getElementById('folder-confirm');
-            const y = appState.years.find(f => f.id === appState.activeFolderId);
+            const y = appState.folders.find(f => f.id === appState.activeFolderId);
             if (!box || !y) return;
             if (box.dataset.kind === 'restore') {
-                appState.semesters = clone(y.semesters);
-                appState.gwa = { useUnits: y.gwa.useUnits, subjects: clone(y.gwa.subjects) };
-                appState.currentYearName = y.name;
+                const hasLegacy = (y.semesters || []).some(s => (s.subjects || []).length > 0);
+                if (hasLegacy) {
+                    appState.semesters = clone(y.semesters);
+                    appState.gwa = { useUnits: y.gwa.useUnits, subjects: clone(y.gwa.subjects) };
+                } else {
+                    // Academic Record folders: copy the saved subjects into the workspace
+                    const sem = primarySemester();
+                    (y.subjects || []).forEach(sub => sem.subjects.push(cloneSubjectFresh(sub)));
+                }
                 appState.passing.targetSemesterId = '';
                 appState.passing.targetSubjectId = '';
                 appState.passing.targetItemId = '';
@@ -2392,7 +2560,7 @@
                 showToast(`Restored ${y.name} to your workspace`);
                 switchTab('grade');
             } else {
-                appState.years = appState.years.filter(f => f.id !== y.id);
+                appState.folders = appState.folders.filter(f => f.id !== y.id);
                 appState.activeFolderId = '';
                 saveState();
                 showToast('Folder deleted');
@@ -2400,69 +2568,167 @@
             }
         }
 
-        // ---- Save Year modal ----
-        function openArchiveModal() {
-            document.getElementById('archive-name').value = appState.currentYearName;
-            document.getElementById('archive-next').value = nextYearName(appState.currentYearName);
-            document.getElementById('archive-clear').checked = true;
-            document.getElementById('archive-keep-gwa').checked = true;
-            syncArchiveModal();
-            const modal = document.getElementById('archive-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        // ---- Academic Records: folders + Save Subject ----
+        function nextFolderName() {
+            const taken = appState.folders.map(f => String(f.name || '').trim().toLowerCase());
+            let n = 1;
+            while (taken.indexOf(`folder ${n}`) > -1) n++;
+            return `folder ${n}`;
         }
 
-        function closeArchiveModal() {
-            const modal = document.getElementById('archive-modal');
+        function createFolder(customName) {
+            const name = (typeof customName === 'string' && customName.trim()) ? customName.trim() : nextFolderName();
+            const folder = {
+                id: uid('folder'),
+                name,
+                savedAt: new Date().toISOString(),
+                subjects: [],
+                semesters: [],
+                gwa: { useUnits: true, subjects: [] }
+            };
+            appState.folders.push(folder);
+            saveState();
+            if (appState.activeTab === 'years') renderAcademicRecords();
+            renderSidebarFolders();
+            showToast(`Created ${name}`);
+            return folder;
+        }
+
+        // ---- New Folder modal ----
+        function openNewFolderModal() {
+            const input = document.getElementById('new-folder-name');
+            if (input) input.value = nextFolderName();
+            const modal = document.getElementById('new-folder-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => { if (input) { input.focus(); input.select(); } }, 0);
+        }
+
+        function closeNewFolderModal() {
+            const modal = document.getElementById('new-folder-modal');
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function syncArchiveModal() {
-            const clear = document.getElementById('archive-clear').checked;
-            document.getElementById('archive-next-wrap').classList.toggle('hidden', !clear);
-            document.getElementById('archive-confirm-btn').textContent = clear ? 'Save & Start Next' : 'Save Copy';
-            renderArchivePreview();
+        function confirmNewFolder() {
+            const input = document.getElementById('new-folder-name');
+            createFolder(input ? input.value : '');
+            closeNewFolderModal();
         }
 
-        function renderArchivePreview() {
-            const sum = summarizeYear(appState.semesters, appState.gwa);
-            document.getElementById('archive-preview').innerHTML =
-                `<strong class="text-slate-800 dark:text-slate-200">Saving:</strong> ${sum.semesterCount} semester${sum.semesterCount === 1 ? '' : 's'} · ${sum.subjectCount} subject${sum.subjectCount === 1 ? '' : 's'} · Cumulative <strong>${sum.cumulative.toFixed(2)}%</strong> · GWA <strong>${sum.gwa == null ? '–' : sum.gwa.toFixed(2)}</strong>`;
-        }
-
-        function confirmArchive() {
-            const name = document.getElementById('archive-name').value.trim() || appState.currentYearName || defaultYearName();
-            const clear = document.getElementById('archive-clear').checked;
-            const snap = {
-                id: uid('year'),
-                name,
-                savedAt: new Date().toISOString(),
-                semesters: clone(appState.semesters),
-                gwa: { useUnits: appState.gwa.useUnits, subjects: clone(appState.gwa.subjects) }
-            };
-            appState.years.unshift(snap);
-
-            if (clear) {
-                const keepGwa = document.getElementById('archive-keep-gwa').checked && snap.gwa.subjects.length > 0;
-                appState.currentYearName = document.getElementById('archive-next').value.trim() || nextYearName(name);
-                appState.semesters = [createDefaultSemester(1)];
-                appState.gwa.subjects = keepGwa
-                    ? snap.gwa.subjects.map(s => ({ id: uid('sub'), name: s.name, units: s.units, grade: '' }))
-                    : getDefaultState().gwa.subjects;
-                appState.passing.targetSemesterId = '';
-                appState.passing.targetSubjectId = '';
-                appState.passing.targetItemId = '';
-            }
+        function renameRecords(value) {
+            appState.recordsName = value.trim() || 'Academic Records';
             saveState();
-            closeArchiveModal();
-            refreshWorkspaceViews();
-            showToast(clear ? `Saved ${name}. ${appState.currentYearName} is ready` : `Saved a copy as ${name}`);
-            switchTab('years');
+            const lbl = document.getElementById('nav-records-label');
+            if (lbl) lbl.textContent = appState.recordsName;
+            const navLbl = document.getElementById('nav-years-label');
+            if (navLbl) navLbl.textContent = appState.recordsName;
+        }
+
+        // Deep copy of a subject with brand-new ids, so saved copies never collide with the workspace
+        function cloneSubjectFresh(sub) {
+            const copy = clone(sub);
+            copy.id = uid('subj');
+            (copy.activities || []).forEach(it => it.id = uid('act'));
+            (copy.quizzes || []).forEach(it => it.id = uid('quiz'));
+            (copy.exams || []).forEach(it => it.id = uid('exam'));
+            (copy.customCategories || []).forEach(c => {
+                c.id = uid('cat');
+                (c.items || []).forEach(it => it.id = uid('it'));
+            });
+            return copy;
+        }
+
+        function requestSaveSubject() {
+            const subs = allWorkspaceSubjects();
+            if (!subs.length) { showToast('Add a subject first'); return; }
+            // One subject and one folder: save straight away
+            if (subs.length === 1 && appState.folders.length === 1) {
+                saveSubjectInto(subs[0].id, appState.folders[0].id);
+                return;
+            }
+            openSaveSubjectModal(subs[0].id);
+        }
+
+        function openSaveSubjectModal(subId) {
+            const subs = allWorkspaceSubjects();
+            if (!subs.length) { showToast('Add a subject first'); return; }
+            const wrap = document.getElementById('save-subject-wrap');
+            const sel = document.getElementById('save-subject-select');
+            sel.innerHTML = subs.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+            sel.value = subs.some(s => s.id === subId) ? subId : subs[0].id;
+            refreshCustomSelect('save-subject-select');
+            wrap.classList.toggle('hidden', subs.length <= 1);
+            renderSaveFolderOptions();
+            renderSaveSubjectPreview();
+            const modal = document.getElementById('save-subject-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderSaveFolderOptions() {
+            const sel = document.getElementById('save-folder-select');
+            const hint = document.getElementById('save-folder-hint');
+            if (!sel) return;
+            if (!appState.folders.length) {
+                sel.innerHTML = `<option value="__new__">${escapeHtml(nextFolderName())} (new folder)</option>`;
+                hint.textContent = 'No folders yet — a new one will be created in Academic Records.';
+            } else {
+                sel.innerHTML = appState.folders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')
+                    + `<option value="__new__">+ New folder (${escapeHtml(nextFolderName())})</option>`;
+                hint.textContent = appState.folders.length > 1
+                    ? `${appState.folders.length} folders — choose where this subject is saved.`
+                    : 'Saved into this folder of your Academic Records.';
+            }
+            refreshCustomSelect('save-folder-select');
+        }
+
+        function renderSaveSubjectPreview() {
+            const sel = document.getElementById('save-subject-select');
+            const box = document.getElementById('save-subject-preview');
+            if (!sel || !box) return;
+            const sub = allWorkspaceSubjects().find(s => s.id === sel.value);
+            if (!sub) { box.innerHTML = ''; return; }
+            const r = computeSubjectGrade(sub);
+            const itemCount = ['activities', 'quizzes', 'exams'].reduce((n, k) => n + (sub[k] || []).length, 0)
+                + (sub.customCategories || []).reduce((n, c) => n + ((c.items || []).length), 0);
+            box.innerHTML = `<strong class="text-slate-800 dark:text-slate-200">Saving:</strong> ${escapeHtml(sub.name)} · Grade <strong>${r.finalGrade.toFixed(2)}%</strong> · ${itemCount} item${itemCount === 1 ? '' : 's'} · weight total ${r.totalWeight}%`;
+        }
+
+        function closeSaveSubjectModal() {
+            const modal = document.getElementById('save-subject-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmSaveSubject() {
+            const sel = document.getElementById('save-subject-select');
+            const folderSel = document.getElementById('save-folder-select');
+            const subId = sel ? sel.value : '';
+            let folderId = folderSel ? folderSel.value : '';
+            if (folderId === '__new__') folderId = createFolder().id;
+            closeSaveSubjectModal();
+            saveSubjectInto(subId, folderId);
+        }
+
+        function saveSubjectInto(subId, folderId) {
+            const sub = allWorkspaceSubjects().find(s => s.id === subId);
+            const folder = appState.folders.find(f => f.id === folderId);
+            if (!sub || !folder) { showToast('Could not save that subject'); return; }
+            folder.subjects = folder.subjects || [];
+            const snap = cloneSubjectFresh(sub);
+            snap.savedAt = new Date().toISOString();
+            folder.subjects.unshift(snap);
+            saveState();
+            renderSidebarFolders();
+            if (appState.activeTab === 'years') renderAcademicRecords();
+            showToast(`Saved “${sub.name}” to ${folder.name}`);
         }
 
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { closeArchiveModal(); }
+            if (e.key === 'Escape') { closeSaveSubjectModal(); closeNewFolderModal(); }
         });
 
         // =========================================================================
@@ -2552,7 +2818,7 @@
             syncPassingCategoryOptions();
             calculatePassing();
 
-            // Hydrate Semester Grade Calculator
+            // Hydrate Grade Calculator
             renderSemesters();
 
             // Hydrate GWA Calculator
