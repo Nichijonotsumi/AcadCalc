@@ -4,7 +4,8 @@
   "private": true,
   "description": "Academic Grade & GWA Toolkit - single-file app with a jsdom acceptance suite",
   "scripts": {
-    "test": "node tests/harness.js"
+    "test": "node tests/harness.js",
+    "test:layout": "node tests/layout-check.js"
   },
   "devDependencies": {
     "jsdom": "^31.2.0"

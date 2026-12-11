@@ -317,6 +317,34 @@
         @media (min-width: 1024px) {
             .cat-col + .cat-col { border-top: 0 !important; padding-top: 0 !important; border-left: 1px solid var(--line) !important; padding-left: 1rem !important; }
         }
+
+        /* Unit / Subject Grade / Numerical Rating: three equal-size cells (stacked label + value) */
+        .sub-metric {
+            flex: 1 1 0; min-width: 0; max-width: 8rem; min-height: 3.1rem;
+            padding: .375rem .5rem; border-radius: .5rem; text-align: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        }
+        .sub-metric-label {
+            font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; line-height: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+        }
+        .sub-metric-value { font-size: .875rem; font-weight: 600; line-height: 1.25; }
+        .sub-metric-input {
+            width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; outline: none;
+            text-align: center; font-family: inherit; font-size: .875rem; font-weight: 600; line-height: 1.25;
+            -moz-appearance: textfield; appearance: textfield;
+        }
+        .sub-metric-input::-webkit-outer-spin-button, .sub-metric-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        @media (max-width: 767px) {
+            /* the 16px mobile input rule must apply to all three cells so heights stay equal */
+            .sub-metric { max-width: none; }
+            .sub-metric-label { font-size: 8px; }
+            .sub-metric-value, .sub-metric-input { font-size: 16px !important; }
+        }
+        @media (max-width: 430px) {
+            /* very narrow: let the longest label wrap inside the fixed-height cell instead of clipping */
+            .sub-metric-label { white-space: normal; line-height: 1.05; }
+        }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-300">
@@ -2113,20 +2141,20 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap sm:justify-end">
-                            <!-- [Unit] [Subject Grade] [Numerical Rating] in one compact row -->
-                            <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700" title="Credit units (used for the folder GWA)">
-                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Unit</span>
+                            <!-- [Unit] [Subject Grade] [Numerical Rating]: three equal-size cells -->
+                            <div class="sub-metric bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700" title="Credit units (used for the folder GWA)">
+                                <div class="sub-metric-label text-slate-500 dark:text-slate-400">Unit</div>
                                 <input type="number" value="${typeof sub.units === 'number' && isFinite(sub.units) ? sub.units : 3}" min="0" step="any"
                                     oninput="updateSubjectUnits('${sub.id}', this.value)"
-                                    class="w-8 px-0.5 py-0 text-center text-xs font-extrabold bg-transparent border-0 outline-none text-brand-600 dark:text-brand-300 rounded">
+                                    class="sub-metric-input text-brand-600 dark:text-brand-300">
                             </div>
-                            <div class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-center" title="Subject grade">
-                                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none">Subject Grade</div>
-                                <div id="sub-final-${sub.id}" class="text-sm font-extrabold text-brand-600 dark:text-brand-300 leading-tight">0.00%</div>
+                            <div class="sub-metric bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700" title="Subject grade">
+                                <div class="sub-metric-label text-slate-500 dark:text-slate-400">Subject Grade</div>
+                                <div id="sub-final-${sub.id}" class="sub-metric-value text-brand-600 dark:text-brand-300">0.00%</div>
                             </div>
-                            <div class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700 text-center" title="Converted numerical rating">
-                                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none">Numerical Rating</div>
-                                <div id="sub-rating-${sub.id}" class="text-sm font-extrabold text-brand-600 dark:text-brand-300 leading-tight">–</div>
+                            <div class="sub-metric bg-slate-100 dark:bg-[#1e2538] border border-slate-200 dark:border-slate-700" title="Converted numerical rating">
+                                <div class="sub-metric-label text-slate-500 dark:text-slate-400">Numerical Rating</div>
+                                <div id="sub-rating-${sub.id}" class="sub-metric-value text-brand-600 dark:text-brand-300">–</div>
                             </div>
                             ${showDoneToggle ? `<button type="button" onclick="toggleSubjectDone('${sub.id}')"
                                 class="p-2 rounded-xl transition cursor-pointer ${done ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40' : 'text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'}"
