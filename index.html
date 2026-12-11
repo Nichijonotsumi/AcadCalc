@@ -907,6 +907,8 @@
         const STORAGE_KEY = 'acadcalc_state_v3';
         // An unreadable save is copied here instead of being thrown away
         const STORAGE_BACKUP_KEY = 'acadcalc_state_v3_unreadable';
+        // A save taken just before the one-way semester merge is kept here
+        const STORAGE_PREFOLD_KEY = 'acadcalc_state_v3_premerge';
         // null | 'read' (last save was unreadable) | 'write' (saves are failing)
         let storageIssue = null;
         let storageWarningDismissed = false;
@@ -994,19 +996,35 @@
             };
         }
 
-        function loadState() {
+        // Copy a save we cannot use into a recovery key. Returns true only if the
+        // copy really landed, so callers never claim more than they actually did.
+        function quarantineSave(raw, key) {
+            if (typeof raw !== 'string' || !raw) return false;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                localStorage.setItem(key, JSON.stringify({ savedAt: new Date().toISOString(), raw: raw }));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function quarantineAndReset(raw) {
+            // If even the backup cannot be written, storage itself is the problem
+            storageIssue = quarantineSave(raw, STORAGE_BACKUP_KEY) ? 'read' : 'write';
+            return getDefaultState();
+        }
+
+        function loadState() {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return getDefaultState();
                 let parsed;
                 try {
                     parsed = JSON.parse(raw);
                 } catch (parseErr) {
-                    // Never start fresh on top of a save we could not read: keep the raw
-                    // text aside first, so the user can still get it back.
-                    try { localStorage.setItem(STORAGE_BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), raw: raw })); } catch (e2) {}
-                    storageIssue = 'read';
-                    return getDefaultState();
+                    // Never start fresh on top of a save we could not read
+                    return quarantineAndReset(raw);
                 }
                 // Migrate older saves (semester held the categories directly) to semester > subject
                 (parsed.semesters || []).forEach(sem => {
@@ -1024,6 +1042,13 @@
                 });
                 // Semesters are gone from the UI: fold every semester's subjects into one workspace list
                 if (Array.isArray(parsed.semesters) && parsed.semesters.length > 1) {
+                    // Collapsing semesters is one-way and gets persisted on the next
+                    // save, so keep the pre-merge copy before it is gone for good.
+                    if (quarantineSave(raw, STORAGE_PREFOLD_KEY)) {
+                        if (!storageIssue) storageIssue = 'merged';
+                    } else if (!storageIssue) {
+                        storageIssue = 'write';
+                    }
                     const merged = parsed.semesters[0];
                     merged.subjects = merged.subjects || [];
                     parsed.semesters.slice(1).forEach(s => (s.subjects || []).forEach(sub => merged.subjects.push(sub)));
@@ -1074,9 +1099,10 @@
                     gwa: { ...def.gwa, ...(parsed.gwa || {}) }
                 };
             } catch (e) {
-                // Storage itself is unavailable: keep the warning bar up
-                storageIssue = 'read';
-                return getDefaultState();
+                // Anything else that goes wrong while reading or upgrading the save
+                // (a failed migration, storage being unavailable) must not cost the
+                // user their data either — the inner catch only covers JSON.parse.
+                return quarantineAndReset(raw);
             }
         }
 
@@ -1113,15 +1139,19 @@
             bar.classList.toggle('hidden', !show);
             bar.classList.toggle('flex', show);
             if (!show) return;
+            const notices = {
+                read: ['A saved copy could not be read',
+                    'AcadCalc opened with the default values. The copy that could not be read was set aside under the "' + STORAGE_BACKUP_KEY + '" key in this browser, so nothing was deleted — keep it before you reset anything.'],
+                merged: ['Your semester grouping was merged',
+                    'That save held more than one semester and the Grade Calculator shows a single subject list, so they were combined. The original is kept under the "' + STORAGE_PREFOLD_KEY + '" key in this browser.'],
+                write: ['Your work is not being saved',
+                    'This browser refused to store your changes (storage full or blocked). Anything you enter now will be lost when you close the tab.']
+            };
+            const notice = notices[storageIssue] || notices.write;
             const title = document.getElementById('storage-warning-title');
             const detail = document.getElementById('storage-warning-detail');
-            if (storageIssue === 'read') {
-                if (title) title.textContent = 'A saved copy could not be read';
-                if (detail) detail.textContent = 'AcadCalc opened with the default values. Your unreadable copy was set aside under the "' + STORAGE_BACKUP_KEY + '" key in this browser, so nothing was deleted — make a backup before resetting anything.';
-            } else {
-                if (title) title.textContent = 'Your work is not being saved';
-                if (detail) detail.textContent = 'This browser refused to store your changes (storage full or blocked). Anything you enter now will be lost when you close the tab.';
-            }
+            if (title) title.textContent = notice[0];
+            if (detail) detail.textContent = notice[1];
         }
 
         function dismissStorageWarning() {
