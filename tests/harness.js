@@ -340,13 +340,19 @@ function breakWrites(w) {
       w.__pwned === undefined && d.querySelectorAll('#semesters-container img').length === 0);
 
     const g = w.eval('appState.gwa.subjects.map(s => s.id)');
-    fn(w, 'updateGwaSubject')(g[0], 'grade', 92);
-    fn(w, 'updateGwaSubject')(g[1], 'grade', 88);
-    fn(w, 'updateGwaSubject')(g[2], 'grade', 90);
+    fn(w, 'updateGwaSubject')(g[0], 'grade', '1.25');
+    fn(w, 'updateGwaSubject')(g[1], 'grade', '1.50');
+    fn(w, 'updateGwaSubject')(g[2], 'grade', '2.00');
     await sleep(40);
-    check('[REG] GWA unit-weighted average', text(d.getElementById('gwa-result-value')) === '90.00',
-      text(d.getElementById('gwa-result-value')));
-    check('[REG] GWA standing badge', /High Honors/.test(text(d.getElementById('gwa-standing-badge'))));
+    check('[REG] GWA unit-weighted average over 1.00-5.00 ratings',
+      text(d.getElementById('gwa-result-value')) === '1.58', text(d.getElementById('gwa-result-value')));
+    check('[REG] GWA standing badge', /Distinction|Standing/.test(text(d.getElementById('gwa-standing-badge'))),
+      text(d.getElementById('gwa-standing-badge')));
+    // The GWA accepts the 1.00-5.00 scale only — an off-scale grade is ignored, never averaged in
+    fn(w, 'updateGwaSubject')(g[2], 'grade', '90');
+    await sleep(30);
+    check('[REG] off-scale grade is ignored in the GWA',
+      text(d.getElementById('gwa-result-value')) === '1.38', text(d.getElementById('gwa-result-value')));
     check('[REG] no JS errors across all flow checks', errors.length === 0, errors.join(' | '));
   }
   sectionEnd();
