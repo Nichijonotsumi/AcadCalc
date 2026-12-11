@@ -7,16 +7,16 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AcadCalc">
+    <meta name="apple-mobile-web-app-title" content="ScoreGwa">
     <title>Academic Grade & GWA Toolkit</title>
     <script>
         // Apply the saved theme before first paint (default: dark)
         (function () {
             var t = null;
-            try { t = localStorage.getItem('acadcalc_theme'); } catch (e) {}
+            try { t = localStorage.getItem('scoregwa_theme'); } catch (e) {}
             if (t !== 'light' && t !== 'dark') {
                 try {
-                    var s = JSON.parse(localStorage.getItem('acadcalc_state_v3') || 'null');
+                    var s = JSON.parse(localStorage.getItem('scoregwa_state_v3') || 'null');
                     if (s && s.ui && s.ui.darkMode === false) t = 'light';
                 } catch (e) {}
             }
@@ -546,7 +546,7 @@
                             <i class="fa-solid fa-graduation-cap"></i>
                         </div>
                         <div>
-                            <h1 class="font-bold text-lg text-slate-800 dark:text-slate-200 leading-tight">AcadCalc</h1>
+                            <h1 class="font-bold text-lg text-slate-800 dark:text-slate-200 leading-tight">ScoreGwa</h1>
                             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Student Grade Toolkit</p>
                         </div>
                     </div>
@@ -937,11 +937,11 @@
         // =========================================================================
         // STATE MANAGEMENT & DEFAULT FACTORIES
         // =========================================================================
-        const STORAGE_KEY = 'acadcalc_state_v3';
+        const STORAGE_KEY = 'scoregwa_state_v3';
         // An unreadable save is copied here instead of being thrown away
-        const STORAGE_BACKUP_KEY = 'acadcalc_state_v3_unreadable';
+        const STORAGE_BACKUP_KEY = 'scoregwa_state_v3_unreadable';
         // A save taken just before the one-way semester merge is kept here
-        const STORAGE_PREFOLD_KEY = 'acadcalc_state_v3_premerge';
+        const STORAGE_PREFOLD_KEY = 'scoregwa_state_v3_premerge';
         // null | 'read' (last save was unreadable) | 'write' (saves are failing)
         let storageIssue = null;
         let storageWarningDismissed = false;
@@ -1142,7 +1142,7 @@
         let appState = loadState();
         // The dedicated theme key is the source of truth (defaults to dark)
         try {
-            const storedTheme = localStorage.getItem('acadcalc_theme');
+            const storedTheme = localStorage.getItem('scoregwa_theme');
             if (storedTheme === 'light' || storedTheme === 'dark') appState.ui.darkMode = storedTheme === 'dark';
             else if (appState.ui.darkMode === undefined) appState.ui.darkMode = true;
         } catch (e) {}
@@ -1174,7 +1174,7 @@
             if (!show) return;
             const notices = {
                 read: ['A saved copy could not be read',
-                    'AcadCalc opened with the default values. The copy that could not be read was set aside under the "' + STORAGE_BACKUP_KEY + '" key in this browser, so nothing was deleted — keep it before you reset anything.'],
+                    'ScoreGwa opened with the default values. The copy that could not be read was set aside under the "' + STORAGE_BACKUP_KEY + '" key in this browser, so nothing was deleted — keep it before you reset anything.'],
                 merged: ['Your semester grouping was merged',
                     'That save held more than one semester and the Grade Calculator shows a single subject list, so they were combined. The original is kept under the "' + STORAGE_PREFOLD_KEY + '" key in this browser.'],
                 write: ['Your work is not being saved',
@@ -1292,7 +1292,7 @@
 
             // Theme Mode (+ persist preference in its own key, read before first paint)
             htmlEl.classList.toggle('dark', !!darkMode);
-            try { localStorage.setItem('acadcalc_theme', darkMode ? 'dark' : 'light'); } catch (e) {}
+            try { localStorage.setItem('scoregwa_theme', darkMode ? 'dark' : 'light'); } catch (e) {}
             const metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) metaTheme.setAttribute('content', darkMode ? '#0b0f19' : '#ffffff');
             document.querySelectorAll('.theme-switch, .theme-btn').forEach(sw => sw.setAttribute('aria-checked', darkMode ? 'true' : 'false'));
