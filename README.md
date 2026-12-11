@@ -1,6 +1,6 @@
-# AcadCalc
+# ScoreGwa
 
-**AcadCalc** is a comprehensive academic toolkit that runs entirely in your browser. It helps students calculate scores, track subject grades, compute their GWA, and organize academic records over time.
+**ScoreGwa** is a comprehensive academic toolkit that runs entirely in your browser. It helps students calculate scores, track subject grades, compute their GWA, and organize academic records over time.
 
 Deployed Using Vercel.com at [acadcalc.vercel.app](https://acadcalc.vercel.app/)
 
