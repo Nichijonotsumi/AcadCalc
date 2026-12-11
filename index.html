@@ -609,10 +609,22 @@
         <!-- Main Content Area -->
         <main class="flex-1 min-w-0 p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6 lg:p-10 max-w-6xl mx-auto w-full">
 
+            <!-- Storage warning: only revealed when loading or saving is broken -->
+            <div id="storage-warning" class="hidden mb-5 items-start gap-3 rounded-2xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/50 p-4">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-0.5 shrink-0"></i>
+                <div class="min-w-0 flex-1 space-y-1">
+                    <p id="storage-warning-title" class="text-xs font-bold text-rose-900 dark:text-rose-200">Your work is not being saved</p>
+                    <p id="storage-warning-detail" class="text-[11px] text-rose-700 dark:text-rose-300/90 leading-relaxed"></p>
+                </div>
+                <button type="button" onclick="dismissStorageWarning()" class="shrink-0 p-1 rounded-lg text-rose-500 hover:text-rose-700 dark:hover:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition cursor-pointer" title="Dismiss" aria-label="Dismiss warning">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
             <!-- Toast Notification Box -->
             <div id="toast-box" class="fixed bottom-24 left-4 right-4 md:bottom-5 md:left-auto md:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
                 <div class="bg-slate-800 dark:bg-[#1e2538] border dark:border-slate-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
-                    <i class="fa-solid fa-check-circle text-emerald-400"></i>
+                    <i id="toast-icon" class="fa-solid fa-check-circle text-emerald-400"></i>
                     <span id="toast-message">Action completed</span>
                 </div>
             </div>
@@ -893,6 +905,11 @@
         // STATE MANAGEMENT & DEFAULT FACTORIES
         // =========================================================================
         const STORAGE_KEY = 'acadcalc_state_v3';
+        // An unreadable save is copied here instead of being thrown away
+        const STORAGE_BACKUP_KEY = 'acadcalc_state_v3_unreadable';
+        // null | 'read' (last save was unreadable) | 'write' (saves are failing)
+        let storageIssue = null;
+        let storageWarningDismissed = false;
 
         function uid(prefix) {
             return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -981,7 +998,16 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return getDefaultState();
-                const parsed = JSON.parse(raw);
+                let parsed;
+                try {
+                    parsed = JSON.parse(raw);
+                } catch (parseErr) {
+                    // Never start fresh on top of a save we could not read: keep the raw
+                    // text aside first, so the user can still get it back.
+                    try { localStorage.setItem(STORAGE_BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), raw: raw })); } catch (e2) {}
+                    storageIssue = 'read';
+                    return getDefaultState();
+                }
                 // Migrate older saves (semester held the categories directly) to semester > subject
                 (parsed.semesters || []).forEach(sem => {
                     if (!Array.isArray(sem.subjects)) {
@@ -1048,6 +1074,8 @@
                     gwa: { ...def.gwa, ...(parsed.gwa || {}) }
                 };
             } catch (e) {
+                // Storage itself is unavailable: keep the warning bar up
+                storageIssue = 'read';
                 return getDefaultState();
             }
         }
@@ -1063,16 +1091,57 @@
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                if (storageIssue === 'write') { storageIssue = null; updateStorageWarning(); }
+                return true;
             } catch (e) {
-                // Ignore storage quota errors
+                // A failed write must never look like a success.
+                if (storageIssue !== 'write') {
+                    storageIssue = 'write';
+                    storageWarningDismissed = false;
+                    updateStorageWarning();
+                }
+                return false;
             }
+        }
+
+        // Persistent bar: shown while saving is broken, or after an unreadable save
+        // was quarantined. Dismissible, and re-armed when the problem gets worse.
+        function updateStorageWarning() {
+            const bar = document.getElementById('storage-warning');
+            if (!bar) return;
+            const show = !!storageIssue && !storageWarningDismissed;
+            bar.classList.toggle('hidden', !show);
+            bar.classList.toggle('flex', show);
+            if (!show) return;
+            const title = document.getElementById('storage-warning-title');
+            const detail = document.getElementById('storage-warning-detail');
+            if (storageIssue === 'read') {
+                if (title) title.textContent = 'A saved copy could not be read';
+                if (detail) detail.textContent = 'AcadCalc opened with the default values. Your unreadable copy was set aside under the "' + STORAGE_BACKUP_KEY + '" key in this browser, so nothing was deleted — make a backup before resetting anything.';
+            } else {
+                if (title) title.textContent = 'Your work is not being saved';
+                if (detail) detail.textContent = 'This browser refused to store your changes (storage full or blocked). Anything you enter now will be lost when you close the tab.';
+            }
+        }
+
+        function dismissStorageWarning() {
+            storageWarningDismissed = true;
+            updateStorageWarning();
         }
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
             const label = document.getElementById('toast-message');
             if (!box || !label) return;
-            label.textContent = msg;
+            // Never let a toast claim success while writes are failing
+            const failing = storageIssue === 'write' && !/not being saved|nothing was saved/i.test(msg);
+            const icon = document.getElementById('toast-icon');
+            if (icon) {
+                icon.className = failing
+                    ? 'fa-solid fa-triangle-exclamation text-rose-400'
+                    : 'fa-solid fa-check-circle text-emerald-400';
+            }
+            label.textContent = failing ? `${msg} — but nothing was saved` : msg;
             box.classList.remove('translate-y-20', 'opacity-0');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
@@ -1283,6 +1352,9 @@
             const itemSelect = document.getElementById('pass-target-item');
             if (!subSelect || !itemSelect) return;
 
+            // Resolving the defaults below mutates appState, so remember what it looked like
+            const targetBefore = JSON.stringify([appState.passing.targetSemesterId, appState.passing.targetSubjectId, appState.passing.targetItemId]);
+
             // The semester picker is gone from the Score Calculator: resolve the workspace semester directly
             let selectedSem = appState.semesters.find(s => s.id === appState.passing.targetSemesterId) || appState.semesters[0] || null;
             appState.passing.targetSemesterId = selectedSem ? selectedSem.id : '';
@@ -1342,6 +1414,11 @@
                 }
             }
 
+            // Those defaults are real state changes: persist them so memory and
+            // localStorage never drift (e.g. after the targeted subject is deleted).
+            if (targetBefore !== JSON.stringify([appState.passing.targetSemesterId, appState.passing.targetSubjectId, appState.passing.targetItemId])) {
+                saveState();
+            }
             if (semSelect) refreshCustomSelect('pass-target-semester');
             refreshCustomSelect('pass-target-subject');
             refreshCustomSelect('pass-target-item');
@@ -2810,6 +2887,8 @@
 
         function hydrateUI() {
             applyUiSettings();
+            // Surface any storage problem found while loading, before the first save
+            updateStorageWarning();
 
             // Hydrate Passing Calculator
             document.getElementById('pass-score').value = appState.passing.score;
